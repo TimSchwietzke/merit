@@ -305,10 +305,6 @@ export default function FoodPage() {
           ))
         )}
 
-        {/* The day's totals include values a scanned product brought with it,
-            and ODbL wants the source named wherever those are shown. */}
-        {entries.some((entry) => entry.food.source === 'off') ? <OffAttribution className="mt-6" /> : null}
-
         {/* Adding floats in the corner, as on every screen whose list grows,
             so it is in reach however long the day gets. While a session owns
             that corner the floating button hides, and adding comes back into
@@ -323,6 +319,11 @@ export default function FoodPage() {
             <Link to={`/food/add?date=${date}&scan=1`}>{t('pages.food.scan.open')}</Link>
           </Button>
         </div>
+
+        {/* The day's totals include values a scanned product brought with it,
+            and ODbL wants the source named wherever those are shown. Last, so
+            it never sits between the list and the actions that continue it. */}
+        {entries.some((entry) => entry.food.source === 'off') ? <OffAttribution className="mt-6" /> : null}
         <FloatingAdd label={t('pages.food.log.add')} to={`/food/add?date=${date}`} />
       </section>
     </>

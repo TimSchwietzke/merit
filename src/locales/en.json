@@ -262,7 +262,7 @@
         },
         "filterGroup": "muscle group"
       },
-      "addFailed": "Not added. An exercise this phone has not seen before needs a connection the first time.",
+      "addFailed": "Not added: this device needs a connection the first time it sees an exercise.",
       "groups": {
         "chest": "chest",
         "back": "back",

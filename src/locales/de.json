@@ -262,7 +262,7 @@
         },
         "filterGroup": "muskelgruppe"
       },
-      "addFailed": "Nicht hinzugefügt. Eine Übung, die dieses Handy noch nicht kennt, braucht beim ersten Mal eine Verbindung.",
+      "addFailed": "Nicht hinzugefügt: Eine Übung, die dieses Gerät noch nicht kennt, braucht beim ersten Mal eine Verbindung.",
       "groups": {
         "chest": "brust",
         "back": "rücken",

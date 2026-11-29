@@ -4,8 +4,8 @@ import { ATTRIBUTION_URL } from '@/lib/off'
 
 /**
  * Open Food Facts is ODbL, which requires the source to be named and linked
- * wherever its data is shown (GOAL.md §4, §8): on add-food, and on every screen
- * that shows values a scanned product brought with it. One quiet mono line.
+ * wherever its data is shown (GOAL.md §4, §8): on add-food, on the day and on a
+ * logged portion of a scanned product. One quiet mono line.
  */
 export function OffAttribution({ className = 'mt-8' }: { className?: string }) {
   const { t } = useTranslation()

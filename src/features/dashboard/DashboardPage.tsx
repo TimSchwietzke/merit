@@ -178,7 +178,7 @@ function NutritionCard({
 
   if (status !== 'ready' || !goal) {
     return (
-      <DomainCard domain="nutrition" to={goal ? '/food' : '/goals'} label={t('nav.food')} value="—">
+      <DomainCard domain="nutrition" to={goal ? '/food' : '/goals'} label={t('nav.food')}>
         <p className="font-mono text-2xs text-ink-faint">
           {status === 'error'
             ? t('pages.dashboard.loadFailed')
@@ -235,7 +235,6 @@ function TrainingCard({ locale, training }: { locale: string; training: Training
       to="/training"
       label={t('nav.training')}
       note={note}
-      value={training.kind === 'due' ? undefined : '—'}
     >
       {training.kind === 'due' ? (
         <p className="truncate text-lg font-semibold tracking-tight text-ink">{training.routine.name}</p>
@@ -255,7 +254,7 @@ function WeightCard({ locale, entries }: { locale: string; entries: WeightEntry[
       domain="weight"
       to="/weight"
       label={t('nav.weight')}
-      value={latest ? formatNumber(latest.weightKg, locale, 1) : '—'}
+      value={latest ? formatNumber(latest.weightKg, locale, 1) : undefined}
       unit={latest ? 'kg' : undefined}
       // A change with its sign kept, and no colour on it: §17 rules out a
       // traffic light on a number, and neither direction is a verdict.
