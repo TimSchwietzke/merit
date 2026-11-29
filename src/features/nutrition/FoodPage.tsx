@@ -26,6 +26,7 @@ import { Value } from '@/components/Value'
 import { Button } from '@/components/ui/button'
 import { useGoalHistory } from '@/features/goals/useGoalHistory'
 import { useFoodLog, type LoggedFood } from '@/features/nutrition/useFoodLog'
+import { OffAttribution } from '@/features/nutrition/OffAttribution'
 import { goalOn } from '@/lib/goals'
 import { addDays, todayKey } from '@/lib/date'
 import { formatNumber } from '@/lib/format'
@@ -303,6 +304,10 @@ export default function FoodPage() {
             />
           ))
         )}
+
+        {/* The day's totals include values a scanned product brought with it,
+            and ODbL wants the source named wherever those are shown. */}
+        {entries.some((entry) => entry.food.source === 'off') ? <OffAttribution className="mt-6" /> : null}
 
         {/* Adding floats in the corner, as on every screen whose list grows,
             so it is in reach however long the day gets. While a session owns
