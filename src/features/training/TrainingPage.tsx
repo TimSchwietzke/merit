@@ -13,12 +13,12 @@ import { useExercise } from '@/features/training/useExercise'
 import { useActiveSession } from '@/features/training/useActiveSession'
 import { useWorkout, type ExerciseRef } from '@/features/training/useWorkout'
 import { addDays, todayKey } from '@/lib/date'
-import { formatDayLong, formatNumber, parseDecimalInput } from '@/lib/format'
+import { formatDayLong, formatForInput, formatNumber, parseDecimalInput } from '@/lib/format'
 import {
   firstOutstandingOf,
-  groupSets,
   lastSessionFor,
   repeatOf,
+  summariseSets,
   volume,
   type LoggedSet,
   type SessionSets,
@@ -27,13 +27,6 @@ import {
 const REPS_LIMITS = { min: 1, max: 1000, decimals: 0 } as const
 const WEIGHT_LIMITS = { min: 0, max: 1000, decimals: 2 } as const
 const RIR_LIMITS = { min: 0, max: 10, decimals: 0 } as const
-
-/** `3 × 8 @ 60 kg`, or several such lines. */
-function summarise(sets: readonly LoggedSet[], locale: string): string {
-  return groupSets(sets)
-    .map((group) => `${group.sets} × ${group.reps} @ ${formatNumber(group.weightKg, locale, 0)} kg`)
-    .join(' · ')
-}
 
 /**
  * The training day.
@@ -226,13 +219,16 @@ function Exercise({
   async function addOne() {
     const previous = repeatOf(sets, exercise!.id)
     setAdding(true)
-    await onAdd({
+    const added = await onAdd({
       exerciseId: exercise!.id,
       reps: previous?.reps ?? 8,
       weightKg: previous?.weightKg ?? 0,
       rir: previous?.rir ?? null,
     })
     setAdding(false)
+    // The one way this fails is offline with an exercise this device has never
+    // seen, and a tap that does nothing reads as a broken button.
+    if (!added) toast(t('pages.training.addFailed'))
   }
 
   return (
@@ -329,7 +325,7 @@ function Exercise({
         {last ? (
           <>
             {t('pages.training.lastTime')}{' '}
-            <span className="text-ink">{summarise(last.sets, locale)}</span>
+            <span className="text-ink">{summariseSets(last.sets, locale)}</span>
           </>
         ) : (
           t('pages.training.never')
@@ -372,7 +368,7 @@ function SetRow({
   onCommit: (values: { reps: number; weightKg: number; rir: number | null }) => void
 }) {
   const { t } = useTranslation()
-  const asTyped = (value: number) => formatNumber(value, locale, value % 1 === 0 ? 0 : 1)
+  const asTyped = (value: number) => formatForInput(value, locale, WEIGHT_LIMITS.decimals)
 
   const [reps, setReps] = useState(String(set.reps))
   const [weight, setWeight] = useState(asTyped(set.weightKg))

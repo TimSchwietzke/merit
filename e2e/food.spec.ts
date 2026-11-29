@@ -169,6 +169,27 @@ test('tapping a logged row opens it for editing, not for deleting', async ({ pag
   await expect(page.getByRole('button', { name: 'Aus dem Tag entfernen' })).toBeVisible()
 })
 
+test('Open Food Facts is credited wherever its values are shown, and nowhere else', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await stubBackend(page, { theme: 'light', locale: 'de' })
+  await page.goto('/food')
+  await waitForScreen(page)
+
+  // The day holds a scanned Skyr, so its totals carry Open Food Facts values.
+  const credit = page.getByRole('link', { name: 'world.openfoodfacts.org' })
+  await expect(credit).toBeVisible()
+
+  // The Skyr's own portion is credited; the oats a person typed in are not.
+  await page.getByRole('link', { name: /Skyr/ }).click()
+  await expect(page.getByRole('heading', { name: 'Erfasste Portion' })).toBeVisible()
+  await expect(credit).toBeVisible()
+
+  await page.goBack()
+  await page.getByRole('link', { name: /Haferflocken/ }).click()
+  await expect(page.getByRole('heading', { name: 'Erfasste Portion' })).toBeVisible()
+  await expect(credit).toHaveCount(0)
+})
+
 test('one search asks every source, and typing asks none', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 })
   await stubBackend(page, { theme: 'light', locale: 'de' })

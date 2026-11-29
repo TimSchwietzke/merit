@@ -7,6 +7,7 @@ import {
   replaceOn,
   scheduledOn,
   swap,
+  trainingToday,
   upcomingInstances,
   weekOf,
   type Override,
@@ -167,3 +168,62 @@ function applied(overrides: Override[], intents: ReturnType<typeof swap>): Overr
   }
   return next
 }
+
+describe('trainingToday', () => {
+  const planned = { done: false }
+  const logged = { done: true }
+
+  it('is not done the moment a session is started', () => {
+    const today = trainingToday(routines, [], MON, [planned, planned, planned], null)
+    expect(today).toMatchObject({ kind: 'due', logged: 0, total: 3, done: false })
+  })
+
+  it('is not done halfway through', () => {
+    expect(trainingToday(routines, [], MON, [logged, planned], null)).toMatchObject({ done: false })
+  })
+
+  it('is done when every planned set is logged', () => {
+    expect(trainingToday(routines, [], MON, [logged, logged], null)).toMatchObject({ done: true })
+  })
+
+  it('is done when finished early with something logged', () => {
+    expect(trainingToday(routines, [], MON, [logged, planned], '2026-09-07T19:00:00Z')).toMatchObject({
+      done: true,
+    })
+  })
+
+  it('is not done when finished with nothing logged', () => {
+    expect(trainingToday(routines, [], MON, [planned], '2026-09-07T19:00:00Z')).toMatchObject({
+      done: false,
+    })
+  })
+
+  it('honours a session skipped today', () => {
+    const skipped: Override[] = [{ routineId: 'upperA', date: MON, status: 'skipped' }]
+    const today = trainingToday(routines, skipped, MON, [], null)
+    expect(today.kind).toBe('rest')
+  })
+
+  it('honours a session moved onto today', () => {
+    const added: Override[] = [{ routineId: 'legs', date: '2026-09-08', status: 'added' }]
+    const today = trainingToday(routines, added, '2026-09-08', [], null)
+    expect(today).toMatchObject({ kind: 'due', routine: { id: 'legs' } })
+  })
+
+  it('names the next session, moves included', () => {
+    // Tuesday: the pattern says Thursday next, a move puts legs on Wednesday.
+    const moved: Override[] = [{ routineId: 'legs', date: '2026-09-09', status: 'added' }]
+    expect(trainingToday(routines, [], '2026-09-08', [], null)).toMatchObject({
+      kind: 'rest',
+      next: { routine: { id: 'upperB' }, inDays: 2 },
+    })
+    expect(trainingToday(routines, moved, '2026-09-08', [], null)).toMatchObject({
+      kind: 'rest',
+      next: { routine: { id: 'legs' }, inDays: 1 },
+    })
+  })
+
+  it('has no next session when nothing is planned', () => {
+    expect(trainingToday([], [], MON, [], null)).toEqual({ kind: 'rest', next: null })
+  })
+})

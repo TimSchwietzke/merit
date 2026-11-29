@@ -75,9 +75,8 @@
       "training": {
         "due": "{{name}} steht heute an.",
         "doneToday": "{{name}} erledigt.",
-        "rest": "Heute ist Ruhetag.",
-        "next": "Als Nächstes {{name}} am {{day}}.",
-        "nextTomorrow": "Als Nächstes {{name}} morgen.",
+        "restNext": "Heute ist Ruhetag. Als Nächstes {{name}} am {{day}}.",
+        "restNextTomorrow": "Heute ist Ruhetag. Als Nächstes {{name}} morgen.",
         "nothingPlanned": "Noch keine Routine eingeplant."
       },
       "loadFailed": "nicht geladen",
@@ -263,6 +262,7 @@
         },
         "filterGroup": "muskelgruppe"
       },
+      "addFailed": "Nicht hinzugefügt: Eine Übung, die dieses Gerät noch nicht kennt, braucht beim ersten Mal eine Verbindung.",
       "groups": {
         "chest": "brust",
         "back": "rücken",

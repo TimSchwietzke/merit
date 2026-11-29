@@ -19,7 +19,14 @@ export interface LoggedFood {
   id: string
   mealType: MealType
   quantityG: number
-  food: { id: string; name: string; brand: string | null; nutrients: FoodNutrients }
+  food: {
+    id: string
+    name: string
+    brand: string | null
+    /** Where the values came from; `off` carries an ODbL attribution. */
+    source: string
+    nutrients: FoodNutrients
+  }
   /** The logged recipe this row is an ingredient of, or null for a plain entry. */
   group: LoggedRecipe | null
   /** For an ingredient: its amount in one whole recipe, unrounded. */
@@ -57,7 +64,7 @@ export interface FoodLog {
 const SELECT = `id, meal_type, quantity_g, recipe_g,
   logged_recipes!food_logs_group_fkey ( id, recipe_id, name, factor, parts_eaten, parts_total ),
   foods!inner (
-    id, name, brand,
+    id, name, brand, source,
     kcal_100g, fat_100g, carbs_100g, protein_100g,
     saturated_fat_100g, sugars_100g, fibre_100g, salt_100g
   )`
@@ -79,6 +86,7 @@ type Row = {
     id: string
     name: string
     brand: string | null
+    source: string
     kcal_100g: number
     fat_100g: number
     carbs_100g: number
@@ -98,6 +106,7 @@ const toEntry = (row: Row): LoggedFood => ({
     id: row.foods.id,
     name: row.foods.name,
     brand: row.foods.brand,
+    source: row.foods.source,
     nutrients: {
       kcal: row.foods.kcal_100g,
       fat: row.foods.fat_100g,

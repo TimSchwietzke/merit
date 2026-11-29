@@ -26,6 +26,7 @@ import { Value } from '@/components/Value'
 import { Button } from '@/components/ui/button'
 import { useGoalHistory } from '@/features/goals/useGoalHistory'
 import { useFoodLog, type LoggedFood } from '@/features/nutrition/useFoodLog'
+import { OffAttribution } from '@/features/nutrition/OffAttribution'
 import { goalOn } from '@/lib/goals'
 import { addDays, todayKey } from '@/lib/date'
 import { formatNumber } from '@/lib/format'
@@ -318,6 +319,11 @@ export default function FoodPage() {
             <Link to={`/food/add?date=${date}&scan=1`}>{t('pages.food.scan.open')}</Link>
           </Button>
         </div>
+
+        {/* The day's totals include values a scanned product brought with it,
+            and ODbL wants the source named wherever those are shown. Last, so
+            it never sits between the list and the actions that continue it. */}
+        {entries.some((entry) => entry.food.source === 'off') ? <OffAttribution className="mt-6" /> : null}
         <FloatingAdd label={t('pages.food.log.add')} to={`/food/add?date=${date}`} />
       </section>
     </>

@@ -10,6 +10,7 @@ import { useFoodLog, type LoggedFood } from '@/features/nutrition/useFoodLog'
 import { todayKey } from '@/lib/date'
 import { formatForInput } from '@/lib/format'
 import { QUANTITY_LIMITS, type MealType } from '@/lib/nutrition'
+import { OffAttribution } from '@/features/nutrition/OffAttribution'
 
 /**
  * One logged portion: change how much, or which meal it belongs to.
@@ -120,6 +121,8 @@ export default function LoggedPortionPage() {
           {t('pages.food.entry.deleteFailed')}
         </p>
       ) : null}
+
+      {entry.food.source === 'off' ? <OffAttribution /> : null}
 
       <Link
         to={back}

@@ -75,9 +75,8 @@
       "training": {
         "due": "{{name}} is due today.",
         "doneToday": "{{name}} done.",
-        "rest": "Rest day.",
-        "next": "Next is {{name}} on {{day}}.",
-        "nextTomorrow": "Next is {{name}} tomorrow.",
+        "restNext": "Rest day. Next is {{name}} on {{day}}.",
+        "restNextTomorrow": "Rest day. Next is {{name}} tomorrow.",
         "nothingPlanned": "No routine is planned in yet."
       },
       "loadFailed": "did not load",
@@ -263,6 +262,7 @@
         },
         "filterGroup": "muscle group"
       },
+      "addFailed": "Not added: this device needs a connection the first time it sees an exercise.",
       "groups": {
         "chest": "chest",
         "back": "back",
