@@ -1,12 +1,30 @@
 import { describe, expect, it } from 'vitest'
 
-import { rankByName, searchWords } from '@/lib/search-rank'
+import { matchesEveryWord, rankByName, searchWords } from '@/lib/search-rank'
 
 const names = (foods: { name: string }[]) => foods.map((food) => food.name)
 
 describe('searchWords', () => {
   it('splits on whitespace and lowercases', () => {
     expect(searchWords('  Skyr   NATUR ')).toEqual(['skyr', 'natur'])
+  })
+})
+
+describe('matchesEveryWord', () => {
+  const exercise = 'Dumbbell Bench Press Bankdrücken (Kurzhantel)'
+
+  it('finds a name by its words in any order and either language', () => {
+    expect(matchesEveryWord(exercise, 'bankdrücken kurzhantel')).toBe(true)
+    expect(matchesEveryWord(exercise, 'kurzhantel bank')).toBe(true)
+    expect(matchesEveryWord(exercise, 'bench dumbbell')).toBe(true)
+  })
+
+  it('needs every word, not just one', () => {
+    expect(matchesEveryWord(exercise, 'bankdrücken langhantel')).toBe(false)
+  })
+
+  it('matches everything for an empty term', () => {
+    expect(matchesEveryWord(exercise, '   ')).toBe(true)
   })
 })
 

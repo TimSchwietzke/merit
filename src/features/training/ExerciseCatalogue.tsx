@@ -14,6 +14,7 @@ import {
   type ExerciseRef,
 } from '@/features/training/useWorkout'
 import { supabase } from '@/lib/supabase'
+import { matchesEveryWord } from '@/lib/search-rank'
 
 /**
  * The exercise catalogue: search, two facets, grouped results, recents on top:
@@ -112,12 +113,12 @@ export function ExerciseCatalogue({
   // Union within a facet, intersection across them (§10.11): chest and back
   // shows both, chest and barbell shows the overlap.
   const matches = useMemo(() => {
-    const needle = query.trim().toLowerCase()
     return all.filter((exercise) => {
       if (equipment.length > 0 && !equipment.includes(exercise.equipment)) return false
       if (muscles.length > 0 && !muscles.includes(exercise.muscleGroup)) return false
-      if (needle === '') return true
-      return `${exercise.nameEn} ${exercise.nameDe}`.toLowerCase().includes(needle)
+      // Both names, whatever the interface language: somebody who knows the
+      // lift as "Bankdrücken" or as "bench press" finds it either way.
+      return matchesEveryWord(`${exercise.nameEn} ${exercise.nameDe}`, query)
     })
   }, [all, equipment, muscles, query])
 
