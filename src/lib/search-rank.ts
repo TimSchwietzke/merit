@@ -4,6 +4,16 @@ export function searchWords(term: string): string[] {
 }
 
 /**
+ * Whether every word of a search term appears somewhere in a text, in any
+ * order. "bankdrücken kurzhantel" finds "Bankdrücken (Kurzhantel)", and
+ * "bench dumbbell" finds "Dumbbell Bench Press".
+ */
+export function matchesEveryWord(text: string, term: string): boolean {
+  const lower = text.toLowerCase()
+  return searchWords(term).every((word) => lower.includes(word))
+}
+
+/**
  * Order search results by how well the *name* answers the term.
  *
  * The sources do not: the catalogue comes back alphabetical, and Open Food
