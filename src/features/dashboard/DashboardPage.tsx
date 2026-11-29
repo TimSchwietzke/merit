@@ -13,6 +13,7 @@ import { useGoalHistory } from '@/features/goals/useGoalHistory'
 import { useFoodLog } from '@/features/nutrition/useFoodLog'
 import { useFoodHistory } from '@/features/nutrition/useFoodHistory'
 import { plannable, useRoutines, type Routine } from '@/features/routines/useRoutines'
+import { useSchedule } from '@/features/training/useSchedule'
 import { useWorkout } from '@/features/training/useWorkout'
 import { useWeightLogs } from '@/features/weight/useWeightLogs'
 import { addDays, todayKey } from '@/lib/date'
@@ -20,9 +21,9 @@ import { formatDayShort, formatDelta, formatNumber, weekdayLabel } from '@/lib/f
 import { goalOn } from '@/lib/goals'
 import { sumPortions } from '@/lib/nutrition'
 import { plannedWeeks } from '@/lib/progress'
-import { scheduledOn } from '@/lib/schedule'
+import { trainingToday, type TrainingToday } from '@/lib/schedule'
 import { dailyStreak, dayCells, weekCells, weeklyStreak } from '@/lib/streak'
-import { isoWeekday, nextSession, type LoggedSet, type SessionSets } from '@/lib/training'
+import { isoWeekday, type SessionSets } from '@/lib/training'
 import { latestEntry, weeklyDelta, type WeightEntry } from '@/lib/weight'
 
 /**
@@ -61,6 +62,12 @@ export default function DashboardPage() {
   const { routines, status: routineStatus } = useRoutines()
   const { days: loggedDays } = useFoodHistory(today)
   const { entries: weights, status: weightStatus } = useWeightLogs()
+  // Two weeks of moves and skips, so "today" and "next" are the ones the week
+  // screen shows. A failed read leaves the weekly pattern, which is still true
+  // for every day nobody changed.
+  const plan = plannable(routines)
+  const schedule = useSchedule(today, addDays(today, 14), plan)
+  const training = trainingToday(plan, schedule.overrides, today, workout.sets, workout.endedAt)
 
   const totals = sumPortions(
     entries.map((entry) => ({ nutrients: entry.food.nutrients, quantityG: entry.quantityG })),
@@ -74,7 +81,8 @@ export default function DashboardPage() {
     workout.status === 'loading' ||
     routineStatus === 'loading' ||
     weightStatus === 'loading' ||
-    goalStatus === 'loading'
+    goalStatus === 'loading' ||
+    schedule.status === 'loading'
   ) {
     return (
       <>
@@ -127,7 +135,7 @@ export default function DashboardPage() {
         </Reveal>
 
         <Reveal from="right">
-          <TrainingCard locale={locale} routines={routines} sets={workout.sets} />
+          <TrainingCard locale={locale} training={training} />
         </Reveal>
 
         <Reveal from="right">
@@ -148,7 +156,7 @@ export default function DashboardPage() {
           on the accent edge §6 calls the signature. Read once the picture has
           already said where you stand. */}
       <div className="mt-8" data-domain="training">
-        <TrainingLine locale={locale} routines={routines} sets={workout.sets} />
+        <TrainingLine locale={locale} training={training} />
       </div>
     </>
   )
@@ -208,32 +216,18 @@ function NutritionCard({
 }
 
 /** Today's session, or the next one. */
-function TrainingCard({
-  locale,
-  routines,
-  sets,
-}: {
-  locale: string
-  routines: Routine[]
-  sets: LoggedSet[]
-}) {
+function TrainingCard({ locale, training }: { locale: string; training: TrainingToday }) {
   const { t } = useTranslation()
   const today = todayKey()
 
-  const plan = plannable(routines)
-  const due = scheduledOn(plan, [], today)[0]
-  const logged = sets.filter((set) => set.done).length
-
-  const note = due
-    ? sets.length > 0
-      ? t('pages.training.week.progress', { logged, total: sets.length })
-      : t('pages.training.week.open')
-    : (() => {
-        const next = nextSession(plan, today)
-        return next
-          ? weekdayLabel(isoWeekday(addDays(today, next.inDays)), locale)
-          : t('pages.training.week.nothing')
-      })()
+  const note =
+    training.kind === 'due'
+      ? training.total > 0
+        ? t('pages.training.week.progress', { logged: training.logged, total: training.total })
+        : t('pages.training.week.open')
+      : training.next
+        ? weekdayLabel(isoWeekday(addDays(today, training.next.inDays)), locale)
+        : t('pages.training.week.nothing')
 
   return (
     <DomainCard
@@ -241,10 +235,10 @@ function TrainingCard({
       to="/training"
       label={t('nav.training')}
       note={note}
-      value={due ? undefined : '—'}
+      value={training.kind === 'due' ? undefined : '—'}
     >
-      {due ? (
-        <p className="truncate text-lg font-semibold tracking-tight text-ink">{due.name}</p>
+      {training.kind === 'due' ? (
+        <p className="truncate text-lg font-semibold tracking-tight text-ink">{training.routine.name}</p>
       ) : null}
     </DomainCard>
   )
@@ -335,40 +329,27 @@ function StreakCard({
  * is one per screen, this is it. It carries no button: every card below is a
  * way in, and a second one here would be the screen asking twice.
  */
-function TrainingLine({
-  locale,
-  routines,
-  sets,
-}: {
-  locale: string
-  routines: Routine[]
-  sets: LoggedSet[]
-}) {
+function TrainingLine({ locale, training }: { locale: string; training: TrainingToday }) {
   const { t } = useTranslation()
   const today = todayKey()
 
-  const plan = routines.map((routine) => ({
-    id: routine.id,
-    name: routine.name,
-    weekdays: routine.weekdays,
-  }))
-  const weekday = isoWeekday(today)
-  const due = plan.find((entry) => entry.weekdays.includes(weekday))
-  const trained = sets.length > 0
-
   const sentence = () => {
-    if (due && trained) return t('pages.dashboard.training.doneToday', { name: due.name })
-    if (due) return t('pages.dashboard.training.due', { name: due.name })
+    if (training.kind === 'due') {
+      const name = training.routine.name
+      return training.done
+        ? t('pages.dashboard.training.doneToday', { name })
+        : t('pages.dashboard.training.due', { name })
+    }
 
-    const next = nextSession(plan, today)
+    const { next } = training
     if (!next) return t('pages.dashboard.training.nothingPlanned')
     if (next.inDays === 1) {
-      return `${t('pages.dashboard.training.rest')} ${t('pages.dashboard.training.nextTomorrow', { name: next.day.name })}`
+      return t('pages.dashboard.training.restNextTomorrow', { name: next.routine.name })
     }
-    return `${t('pages.dashboard.training.rest')} ${t('pages.dashboard.training.next', {
-      name: next.day.name,
+    return t('pages.dashboard.training.restNext', {
+      name: next.routine.name,
       day: weekdayLabel(isoWeekday(addDays(today, next.inDays)), locale),
-    })}`
+    })
   }
 
   return <Statement>{sentence()}</Statement>

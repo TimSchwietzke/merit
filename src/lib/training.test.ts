@@ -10,6 +10,7 @@ import {
   lastSessionFor,
   nextSetNumber,
   repeatOf,
+  summariseSets,
   volume,
   type LoggedSet,
   type SessionSets,
@@ -23,6 +24,19 @@ const set = (setNumber: number, reps: number, weightKg: number, exerciseId = 'be
   weightKg,
   rir: null,
   done: true,
+})
+
+describe('summariseSets', () => {
+  it('keeps half and quarter plates instead of rounding them away', () => {
+    expect(summariseSets([set(1, 8, 62.5), set(2, 8, 62.5), set(3, 6, 61.25)], 'en')).toBe(
+      '2 × 8 @ 62.5 kg · 1 × 6 @ 61.25 kg',
+    )
+  })
+
+  it('writes whole kilos without decimals, in the locale', () => {
+    expect(summariseSets([set(1, 5, 100)], 'de')).toBe('1 × 5 @ 100 kg')
+    expect(summariseSets([set(1, 5, 82.5)], 'de')).toBe('1 × 5 @ 82,5 kg')
+  })
 })
 
 describe('groupSets', () => {

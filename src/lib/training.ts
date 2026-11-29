@@ -1,4 +1,5 @@
 import { addDays, parseDateKey } from '@/lib/date'
+import { formatForInput } from '@/lib/format'
 /**
  * The training maths (CLAUDE.md, Code).
  *
@@ -52,6 +53,19 @@ export function groupSets(sets: readonly LoggedSet[]): SetGroup[] {
   }
 
   return groups
+}
+
+/**
+ * The groups as one line, `3 × 8 @ 62,5 kg · 1 × 6 @ 60 kg`.
+ *
+ * The weight keeps the precision it was logged with (up to the column's two
+ * decimals) and drops trailing zeros: plates go up in 1.25 kg steps, and a
+ * summary that rounds 62.5 to 63 reports a weight nobody lifted.
+ */
+export function summariseSets(sets: readonly LoggedSet[], locale: string): string {
+  return groupSets(sets)
+    .map((group) => `${group.sets} × ${group.reps} @ ${formatForInput(group.weightKg, locale, 2)} kg`)
+    .join(' · ')
 }
 
 /**

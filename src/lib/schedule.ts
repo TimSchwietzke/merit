@@ -137,3 +137,44 @@ export function upcomingInstances(
 export function isPast(date: string, today: string): boolean {
   return daysBetween(date, today) > 0
 }
+
+/** Today's training as the dashboard reports it (GOAL.md §6). */
+export type TrainingToday =
+  | {
+      kind: 'due'
+      routine: PlannedRoutine
+      logged: number
+      total: number
+      /** Finished, or every planned set logged. Starting is not doing. */
+      done: boolean
+    }
+  | { kind: 'rest'; next: { routine: PlannedRoutine; inDays: number } | null }
+
+/**
+ * What today holds, pattern and exceptions together.
+ *
+ * `sets` are today's sets, planned and logged; `endedAt` is when today's
+ * session was finished, if it was. Looks two weeks ahead for the next session,
+ * which is as far as `overrides` has to cover.
+ */
+export function trainingToday(
+  routines: readonly PlannedRoutine[],
+  overrides: readonly Override[],
+  today: string,
+  sets: readonly { done: boolean }[],
+  endedAt: string | null,
+): TrainingToday {
+  const due = scheduledOn(routines, overrides, today)[0]
+  if (due) {
+    const logged = sets.filter((set) => set.done).length
+    const total = sets.length
+    const done = logged > 0 && (endedAt !== null || logged === total)
+    return { kind: 'due', routine: due, logged, total, done }
+  }
+
+  for (let inDays = 1; inDays <= 14; inDays += 1) {
+    const next = scheduledOn(routines, overrides, addDays(today, inDays))[0]
+    if (next) return { kind: 'rest', next: { routine: next, inDays } }
+  }
+  return { kind: 'rest', next: null }
+}

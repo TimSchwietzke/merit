@@ -4,8 +4,8 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { useActiveSession } from '@/features/training/useActiveSession'
-import { formatNumber, parseDecimalInput } from '@/lib/format'
-import { groupSets, performed } from '@/lib/training'
+import { formatForInput, parseDecimalInput } from '@/lib/format'
+import { performed, summariseSets } from '@/lib/training'
 
 const REPS = { min: 1, max: 1000, decimals: 0 } as const
 const WEIGHT = { min: 0, max: 1000, decimals: 2 } as const
@@ -100,7 +100,7 @@ export function SessionBar() {
             reps: String(active.reps),
             weight:
               active.weightKg > 0
-                ? formatNumber(active.weightKg, locale, active.weightKg % 1 === 0 ? 0 : 1)
+                ? formatForInput(active.weightKg, locale, WEIGHT.decimals)
                 : '',
           }}
           labels={{
@@ -119,9 +119,7 @@ export function SessionBar() {
             <p className="font-mono text-2xs text-ink-faint">
               {doneHere.length > 0 ? (
                 <span className="text-ink">
-                  {groupSets(doneHere)
-                    .map((g) => `${g.sets} × ${g.reps} @ ${formatNumber(g.weightKg, locale, 0)} kg`)
-                    .join(' · ')}
+                  {summariseSets(doneHere, locale)}
                 </span>
               ) : (
                 t('pages.training.never')
