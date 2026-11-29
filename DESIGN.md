@@ -1104,7 +1104,8 @@ Rules:
 The writing is half the signature, and in a health app it is also most of the ethics.
 
 **Register.** Direct, quiet, technically literate. Second person. Complete sentences with real
-punctuation, including em dashes. Never exclamation marks. Never "Oops!". Never an emoji in the
+punctuation, and no em dashes: a colon, a comma, brackets or a full stop does every job one did,
+and the dash reads as machine-written (docs/TODO.md, House style). Never exclamation marks. Never "Oops!". Never an emoji in the
 interface. The same in both languages. The German is written, not translated word-for-word.
 
 **Labels are lowercase mono.** `logged today` · `last session` · `not synced yet` · `community entry`.

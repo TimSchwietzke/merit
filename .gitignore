@@ -59,8 +59,10 @@ lerna-debug.log*
 
 # ── Agent tooling ───────────────────────────────────────────────────
 # Installed per-machine by whoever is using it. Project rules that everyone
-# shares live in CLAUDE.md and DESIGN.md, which are committed.
-.claude/
+# shares live in CLAUDE.md and DESIGN.md, which are committed, and so do the
+# project's own review agents, which CLAUDE.md requires before a merge.
+.claude/*
+!.claude/agents/
 
 # ── Editors ─────────────────────────────────────────────────────────
 .vscode/*
