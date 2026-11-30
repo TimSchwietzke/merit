@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { authErrorKey, type AuthErrorKey } from '@/features/auth/auth-errors'
 import { useSession } from '@/features/auth/useSession'
-import { supabase } from '@/lib/supabase'
+import { signIn } from '@/lib/vault'
 
 /**
  * Sign-in, and nothing else. Merit is invite-only for the MVP and accounts are
@@ -36,10 +36,9 @@ export default function SignInPage() {
     setPending(true)
     setErrorKey(null)
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    })
+    // The password is turned into keys here, on the device; Supabase only ever
+    // gets a value derived from it (lib/vault).
+    const { error } = await signIn(email, password)
 
     if (error) {
       setErrorKey(authErrorKey(error))
