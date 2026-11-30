@@ -31,7 +31,9 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: 'npx vite --port 5173 --strictPort',
+    // The host is pinned: Vite listens on `localhost`, which on the CI runner
+    // resolves to ::1 only, so a wait on 127.0.0.1 never saw it come up.
+    command: 'npx vite --host 127.0.0.1 --port 5173 --strictPort',
     url: 'http://127.0.0.1:5173',
     // Always a fresh server, always torn down: a stray dev server left holding
     // the port from an interrupted run gets silently reused otherwise, and then
