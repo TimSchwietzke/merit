@@ -78,15 +78,17 @@ what it is:
 
 ## Capabilities and Constraints
 
-Shipping or in progress: invite-only auth; body weight logging; per-day, per-meal
-food logging with calories and macros; barcode scanning through the phone
-camera; an exercise catalogue; routines with per-set reps, scheduled into a
-weekly pattern with per-date exceptions; set logging with reps, weight and
-optional RIR; weight charts; German/English; light and dark.
+Shipping: invite-only auth; body weight logging; per-day, per-meal food logging
+with calories and macros; barcode scanning through the phone camera, Open Food
+Facts and USDA search; recipes, and saving a logged meal as one; an exercise
+catalogue of 876 lifts in German and English; routines with per-set reps,
+scheduled into a weekly pattern with per-date exceptions; set logging with reps,
+weight and optional RIR, offline; the dashboard; weight charts; goals; the legal
+set (privacy notice, imprint, consent, JSON export, account deletion); the PWA
+manifest; German/English; light and dark.
 
-Still to build for MVP: strength-progression charts, USDA text search, offline
-set logging (Dexie/IndexedDB), the PWA manifest, and the legal set, privacy
-policy, imprint, consent, JSON export, account deletion.
+Next, in order (`docs/TODO.md`): encryption on the device; faster food logging
+and a better gym session; cardio; strength and nutrition charts; the brand.
 
 Deliberately out of scope, and future work must not add them: meal photos, meal
 planning, coaching or AI suggestions, any dietary advice, public sign-up,
@@ -128,10 +130,11 @@ not an acceptable answer.
 
 - `docs/GOAL.md`: scope, users, data sources, schema intent, milestones.
 - `CLAUDE.md`: working agreement, stack, hard rules.
-- `DESIGN.md`: the incumbent visual system, being replaced.
-- `e2e/shots/`: current-state captures of every screen, both themes, both
-  languages, five widths.
-- 34 seeded exercises in the database; a real Supabase project in the EU region;
+- `DESIGN.md`: the visual system, binding; it is being brought back in line with
+  what shipped.
+- `npm run shots`: captures every screen, both themes, both languages, five
+  widths, into `e2e/shots/` (not committed).
+- 876 exercises in the database; a real Supabase project in the EU region;
   a live Vercel deployment.
 
 Absent, and not to be fabricated: user testimonials, usage numbers, any claim
