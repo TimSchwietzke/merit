@@ -1,6 +1,9 @@
 import { test as base, type Page } from '@playwright/test'
 
 import { PRIVACY_VERSION } from '../src/features/legal/version'
+import { fromBase64Url } from '../src/lib/crypto/encoding'
+import { passwordKeys, type KdfParams } from '../src/lib/crypto/kdf'
+import { wrapDataKey } from '../src/lib/crypto/keys'
 
 
 
@@ -22,6 +25,35 @@ const PROJECT_REF = process.env.MERIT_SUPABASE_REF ?? 'localhost'
 const USER = {
   id: '00000000-0000-4000-8000-000000000001',
   email: 'harness@merit.test',
+}
+
+/**
+ * The harness account's key vault (docs/specs/encryption.md). A fixed data key,
+ * wrapped under `VAULT_PASSWORD` with cheap parameters so the browser opens it
+ * in a millisecond; real accounts use Argon2id. Exported for the vault spec.
+ */
+export const VAULT_PASSWORD = 'harness-password'
+const VAULT_KEY_BYTES = Array.from({ length: 32 }, (_, index) => index + 1)
+const VAULT_SALT = 'AAECAwQFBgcICQoLDA0ODw'
+const VAULT_KDF: KdfParams = { kdf: 'pbkdf2-sha256', iterations: 1 }
+
+export async function vaultRow() {
+  const dataKey = await crypto.subtle.importKey('raw', new Uint8Array(VAULT_KEY_BYTES), 'AES-GCM', true, [
+    'encrypt',
+    'decrypt',
+  ])
+  const { kek } = await passwordKeys(VAULT_PASSWORD, fromBase64Url(VAULT_SALT), VAULT_KDF)
+  return {
+    user_id: USER.id,
+    kdf_params: VAULT_KDF,
+    kdf_salt: VAULT_SALT,
+    dek_by_password: await wrapDataKey(dataKey, kek, 'password', USER.id),
+    dek_by_escrow: `e2.${'A'.repeat(87)}.1.${'B'.repeat(16)}.${'C'.repeat(40)}`,
+    next_kdf_params: null,
+    next_kdf_salt: null,
+    next_dek_by_password: null,
+    auth_upgraded_at: '2026-12-01T00:00:00Z',
+  }
 }
 
 /** Far future, so supabase-js never tries to refresh and never hits the network. */
@@ -87,8 +119,80 @@ export async function stubBackend(
     signedOut = false,
     /** Seed a chosen theme. Off for the probe that asserts the app writes none. */
     seedTheme = true,
-  }: { theme: Theme; locale: Locale; signedOut?: boolean; seedTheme?: boolean },
+    /**
+     * Where the account's key stands: `ready`, on this device (every screen
+     * test); `unlock`, the account has keys and this device has not; `setup`,
+     * the account has none yet.
+     */
+    vault = 'ready',
+  }: { theme: Theme; locale: Locale; signedOut?: boolean; seedTheme?: boolean; vault?: 'ready' | 'unlock' | 'setup' },
 ) {
+  const row = await vaultRow()
+
+  // The key on the device, the way the app keeps it: a non-extractable
+  // CryptoKey in the `keys` table of Dexie's database, version 2 (Dexie stores
+  // it as 20). Before any app script runs, so the first read finds it.
+  if (vault === 'ready' && !signedOut) {
+    await page.addInitScript(
+      async ({ bytes, row, userId }) => {
+        const dataKey = await crypto.subtle.importKey('raw', new Uint8Array(bytes), 'AES-GCM', false, [
+          'encrypt',
+          'decrypt',
+        ])
+        await new Promise<void>((resolve, reject) => {
+          const request = indexedDB.open('merit', 20)
+          request.onupgradeneeded = () => {
+            const db = request.result
+            const stores: [string, IDBObjectStoreParameters][] = [
+              ['sets', { keyPath: 'id' }],
+              ['outbox', { keyPath: 'seq', autoIncrement: true }],
+              ['meta', { keyPath: 'key' }],
+              ['keys', { keyPath: 'userId' }],
+            ]
+            for (const [name, options] of stores) {
+              if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, options)
+            }
+          }
+          request.onerror = () => reject(request.error)
+          request.onsuccess = () => {
+            const db = request.result
+            const tx = db.transaction('keys', 'readwrite')
+            tx.objectStore('keys').put({ userId, dataKey, row })
+            tx.oncomplete = () => {
+              db.close()
+              resolve()
+            }
+            tx.onerror = () => reject(tx.error)
+          }
+        })
+      },
+      { bytes: VAULT_KEY_BYTES, row, userId: USER.id },
+    )
+  }
+
+  // The `user_keys` row, read when the device has no key. Kept here, so a
+  // setup writes it and the read that follows finds what was written.
+  let stored: Record<string, unknown> | null = vault === 'setup' ? null : row
+  await page.route('**/rest/v1/user_keys*', async (route) => {
+    const request = route.request()
+    const method = request.method()
+    const asObject = (request.headers()['accept'] ?? '').includes('vnd.pgrst.object')
+    const answer = (body: unknown, status = 200) =>
+      route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+
+    if (method === 'POST') {
+      const sent = JSON.parse(request.postData() ?? '{}')
+      stored = { ...(Array.isArray(sent) ? sent[0] : sent), auth_upgraded_at: null }
+      return answer(asObject ? stored : [stored], 201)
+    }
+    if (method === 'PATCH') {
+      stored = { ...(stored ?? {}), ...JSON.parse(request.postData() ?? '{}') }
+      return answer(asObject ? stored : [stored])
+    }
+    if (asObject) return stored ? answer(stored) : answer({ code: 'PGRST116', message: 'no rows' }, 406)
+    return answer(stored ? [stored] : [])
+  })
+
   await page.addInitScript(
     ({ ref, user, expiresAt, theme, locale, signedOut, seedTheme }) => {
       const session = {

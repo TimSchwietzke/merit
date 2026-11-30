@@ -12,6 +12,7 @@ import { authErrorKey } from '@/features/auth/auth-errors'
 import { useSession } from '@/features/auth/useSession'
 import { passwordProblem } from '@/lib/password'
 import { supabase } from '@/lib/supabase'
+import { changePassword, VaultFailure } from '@/lib/vault'
 
 /**
  * Name, address, password: the three things about the account itself.
@@ -218,28 +219,27 @@ function Password() {
     setPending(true)
     setOutcome(null)
 
-    // Supabase changes a password on the strength of the session alone. A
-    // borrowed unlocked phone is exactly that, so the current password is
-    // checked first, as a sign-in with the same credentials, which either
-    // succeeds and refreshes the session we already hold, or proves the person
-    // typing is not the one who set it.
-    const { error: wrongCurrent } = await supabase.auth.signInWithPassword({
-      email,
-      password: currentPassword,
-    })
-    if (wrongCurrent) {
+    // The current password is checked on the device, by opening the account's
+    // key with it, then the key is wrapped under the new one and Supabase gets
+    // the new derived secret (lib/vault). A borrowed unlocked phone cannot do
+    // this without the current password.
+    try {
+      await changePassword(session!.user.id, email, currentPassword, next)
+    } catch (failure) {
       setPending(false)
-      setOutcome({ kind: 'failed', message: t('pages.account.profile.password.wrongCurrent') })
+      const reason = failure instanceof VaultFailure ? failure.reason : 'failed'
+      const key =
+        reason === 'wrongCurrent' || reason === 'wrongPassword'
+          ? 'pages.account.profile.password.wrongCurrent'
+          : reason === 'samePassword'
+            ? 'pages.account.profile.password.same'
+            : reason === 'offline'
+              ? 'auth.errors.offline'
+              : 'pages.account.profile.password.failed'
+      setOutcome({ kind: 'failed', message: t(key) })
       return
     }
-
-    const { error } = await supabase.auth.updateUser({ password: next })
     setPending(false)
-
-    if (error) {
-      setOutcome({ kind: 'failed', message: t('pages.account.profile.password.failed') })
-      return
-    }
 
     setCurrentPassword('')
     setNext('')

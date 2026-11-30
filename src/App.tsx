@@ -5,6 +5,8 @@ import { AppShell } from '@/components/shell/AppShell'
 import RouteError from '@/components/shell/RouteError'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { SessionProvider } from '@/features/auth/SessionProvider'
+import { VaultGate } from '@/features/vault/VaultGate'
+import { VaultProvider } from '@/features/vault/VaultProvider'
 import SignInPage from '@/features/auth/SignInPage'
 import DashboardPage from '@/features/dashboard/DashboardPage'
 import AccountPage from '@/features/account/AccountPage'
@@ -64,45 +66,53 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       {
-        // Explicit Art. 9(2)(a) consent stands between being signed in and using
-        // the app: inside RequireAuth because it needs an account to attach to,
-        // outside AppShell because it is not a screen of the app but the
-        // question asked before there is one.
-        element: <ConsentGate />,
+        // The account's key on this device: set up once per account, unlocked
+        // once per device (docs/specs/encryption.md). Before consent and the
+        // first-run setup, because those are the first things written.
+        element: <VaultGate />,
         children: [
-          // Not inside AppShell: a walkthrough with a tab bar under it is an
-          // invitation out through the side door, and the screens those tabs
-          // lead to are the empty ones it exists to fill.
-          { path: '/welcome', element: <WelcomePage /> },
-
           {
-            // The first sign-in goes to the walkthrough rather than to an
-            // empty dashboard. Everything below is the app itself.
-            element: <OnboardingGate />,
+            // Explicit Art. 9(2)(a) consent stands between being signed in and using
+            // the app: inside RequireAuth because it needs an account to attach to,
+            // outside AppShell because it is not a screen of the app but the
+            // question asked before there is one.
+            element: <ConsentGate />,
             children: [
+              // Not inside AppShell: a walkthrough with a tab bar under it is an
+              // invitation out through the side door, and the screens those tabs
+              // lead to are the empty ones it exists to fill.
+              { path: '/welcome', element: <WelcomePage /> },
+
               {
-                element: <AppShell />,
+                // The first sign-in goes to the walkthrough rather than to an
+                // empty dashboard. Everything below is the app itself.
+                element: <OnboardingGate />,
                 children: [
-                  { path: '/', element: <DashboardPage /> },
-                  { path: '/food', element: <FoodPage /> },
-                  { path: '/food/add', element: <AddFoodPage /> },
-                  { path: '/food/entry/:id', element: <LoggedPortionPage /> },
-                  { path: '/food/recipes', element: <RecipesPage /> },
-                  { path: '/food/recipes/:id', element: <RecipeEditorPage /> },
-                  { path: '/food/meal/:id', element: <LoggedRecipePage /> },
-                  { path: '/training', element: <WeekPage /> },
-                  { path: '/training/day', element: <TrainingPage /> },
-                  { path: '/training/session', element: <SessionPage /> },
-                  { path: '/training/add', element: <AddExercisePage /> },
-                  { path: '/training/routines/:id', element: <RoutineEditorPage /> },
-                  { path: '/account', element: <AccountPage /> },
-                  { path: '/account/profile', element: <ProfilePage /> },
-                  { path: '/account/appearance', element: <AppearancePage /> },
-                  { path: '/account/data', element: <DataPage /> },
-                  { path: '/cardio', element: <CardioPage /> },
-                  { path: '/weight', element: <WeightPage /> },
-                  { path: '/goals', element: <GoalsPage /> },
-                  { path: '*', element: <NotFoundPage /> },
+                  {
+                    element: <AppShell />,
+                    children: [
+                      { path: '/', element: <DashboardPage /> },
+                      { path: '/food', element: <FoodPage /> },
+                      { path: '/food/add', element: <AddFoodPage /> },
+                      { path: '/food/entry/:id', element: <LoggedPortionPage /> },
+                      { path: '/food/recipes', element: <RecipesPage /> },
+                      { path: '/food/recipes/:id', element: <RecipeEditorPage /> },
+                      { path: '/food/meal/:id', element: <LoggedRecipePage /> },
+                      { path: '/training', element: <WeekPage /> },
+                      { path: '/training/day', element: <TrainingPage /> },
+                      { path: '/training/session', element: <SessionPage /> },
+                      { path: '/training/add', element: <AddExercisePage /> },
+                      { path: '/training/routines/:id', element: <RoutineEditorPage /> },
+                      { path: '/account', element: <AccountPage /> },
+                      { path: '/account/profile', element: <ProfilePage /> },
+                      { path: '/account/appearance', element: <AppearancePage /> },
+                      { path: '/account/data', element: <DataPage /> },
+                      { path: '/cardio', element: <CardioPage /> },
+                      { path: '/weight', element: <WeightPage /> },
+                      { path: '/goals', element: <GoalsPage /> },
+                      { path: '*', element: <NotFoundPage /> },
+                    ],
+                  },
                 ],
               },
             ],
@@ -115,7 +125,9 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <SessionProvider>
-      <RouterProvider router={router} />
+      <VaultProvider>
+        <RouterProvider router={router} />
+      </VaultProvider>
     </SessionProvider>
   )
 }

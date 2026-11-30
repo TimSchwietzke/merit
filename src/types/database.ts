@@ -245,6 +245,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"user_keys": {
+                  Row: {
+                    "auth_upgraded_at": string | null,"created_at": string,"dek_by_escrow": string,"dek_by_password": string,"kdf_params": NonNullable<Json>,"kdf_salt": string,"next_dek_by_password": string | null,"next_kdf_params": Json | null,"next_kdf_salt": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth_upgraded_at"?: string | null,"created_at"?: string,"dek_by_escrow": string,"dek_by_password": string,"kdf_params": NonNullable<Json>,"kdf_salt": string,"next_dek_by_password"?: string | null,"next_kdf_params"?: Json | null,"next_kdf_salt"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "auth_upgraded_at"?: string | null,"created_at"?: string,"dek_by_escrow"?: string,"dek_by_password"?: string,"kdf_params"?: NonNullable<Json>,"kdf_salt"?: string,"next_dek_by_password"?: string | null,"next_kdf_params"?: Json | null,"next_kdf_salt"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"weight_logs": {
                   Row: {
                     "body_fat_pct": number | null,"created_at": string,"date": string,"measurements": Json | null,"updated_at": string,"user_id": string,"weight_kg": number
@@ -313,6 +327,9 @@ isOneToOne: false
           Functions: {
             "all_between":
 { Args: { "high": number,"low": number,"numbers": (number)[] }; Returns: boolean
+                           },
+"auth_params":
+{ Args: { "email": string }; Returns: Json
                            },
 "delete_own_account":
 { Args: Record<PropertyKey, never>; Returns: undefined

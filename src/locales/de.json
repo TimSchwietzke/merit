@@ -556,6 +556,7 @@
           "tooShort": "Mindestens acht Zeichen.",
           "mismatch": "Die beiden Eingaben sind nicht gleich.",
           "wrongCurrent": "Das aktuelle Passwort stimmt nicht.",
+          "same": "Das neue Passwort ist dasselbe wie das aktuelle. Wähle ein anderes.",
           "failed": "Das Passwort wurde nicht geändert. Versuche es noch einmal."
         }
       },
@@ -742,6 +743,32 @@
         "overLimitItem": "über dem Limit",
         "saved": "{{name}} gespeichert"
       }
+    }
+  },
+  "vault": {
+    "setup": {
+      "title": "Wähle dein eigenes Passwort",
+      "lead": "Das Passwort, das du bekommen hast, kennt auch, wer dein Konto angelegt hat. Das neue kennst nur du.",
+      "save": "Passwort speichern",
+      "saving": "Wird gespeichert …"
+    },
+    "unlock": {
+      "title": "Gib dein Passwort ein",
+      "lead": "Dieses Gerät braucht es einmal.",
+      "submit": "Entsperren",
+      "pending": "Wird entsperrt …"
+    },
+    "unavailable": {
+      "title": "Keine Verbindung",
+      "lead": "Beim ersten Mal braucht merit auf diesem Gerät eine Verbindung.",
+      "failedTitle": "merit hat nicht geantwortet",
+      "retry": "Erneut versuchen"
+    },
+    "errors": {
+      "wrongPassword": "Das Passwort stimmt nicht.",
+      "samePassword": "Das ist das Passwort, das du bekommen hast. Wähle ein anderes.",
+      "notReady": "merit kann noch keine Konten einrichten. Frage die Person, die dich eingeladen hat.",
+      "failed": "Es wurde nichts geändert. Versuche es noch einmal."
     }
   }
 }

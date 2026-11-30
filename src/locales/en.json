@@ -556,6 +556,7 @@
           "tooShort": "At least eight characters.",
           "mismatch": "The two entries do not match.",
           "wrongCurrent": "That is not the current password.",
+          "same": "The new password is the same as the current one. Choose a different one.",
           "failed": "The password was not changed. Try again."
         }
       },
@@ -742,6 +743,32 @@
         "overLimitItem": "over the limit",
         "saved": "{{name}} saved"
       }
+    }
+  },
+  "vault": {
+    "setup": {
+      "title": "Choose your own password",
+      "lead": "The one you were given is also known to whoever set up your account. This one only you will know.",
+      "save": "Save password",
+      "saving": "Saving…"
+    },
+    "unlock": {
+      "title": "Enter your password",
+      "lead": "This device needs it once.",
+      "submit": "Unlock",
+      "pending": "Unlocking…"
+    },
+    "unavailable": {
+      "title": "Not connected",
+      "lead": "This device needs a connection the first time you use merit on it.",
+      "failedTitle": "merit did not answer",
+      "retry": "Try again"
+    },
+    "errors": {
+      "wrongPassword": "That password is not right.",
+      "samePassword": "That is the password you were given. Choose a different one.",
+      "notReady": "merit is not ready to set accounts up yet. Ask the person who invited you.",
+      "failed": "Nothing was changed. Try again."
     }
   }
 }

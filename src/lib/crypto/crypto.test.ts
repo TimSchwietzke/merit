@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import { fromBase64Url, randomBytes, toBase64Url, utf8 } from '@/lib/crypto/encoding'
 import { ENVELOPE_PATTERN, EnvelopeError, open, openJson, pad, seal, sealJson } from '@/lib/crypto/envelope'
-import { generateEscrowKeyPair, openFromEscrow, sealForEscrow } from '@/lib/crypto/escrow'
+import {
+  generateEscrowKeyPair,
+  importEscrowPrivateKey,
+  importEscrowPublicKey,
+  openFromEscrow,
+  sealForEscrow,
+} from '@/lib/crypto/escrow'
 import { generateHandoverCode, handoverKey, normaliseHandoverCode } from '@/lib/crypto/handover'
 import {
   AUTH_SECRET_PREFIX,
@@ -202,6 +208,25 @@ describe('recovery', () => {
     const stranger = await generateEscrowKeyPair()
     await expect(openFromEscrow(blob, stranger.privateKey, USER)).rejects.toThrow(EnvelopeError)
   }, 20_000)
+
+  it('works from the forms the key is kept in: a JWK in the app, d on paper', async () => {
+    const pair = await generateEscrowKeyPair()
+    const publicJwk = await crypto.subtle.exportKey('jwk', pair.publicKey)
+    const { d } = await crypto.subtle.exportKey('jwk', pair.privateKey)
+    expect(d).toHaveLength(43)
+
+    const dataKey = await generateDataKey()
+    const blob = await sealForEscrow(dataKey, await importEscrowPublicKey(publicJwk), USER)
+    const fromPaper = await importEscrowPrivateKey({ ...publicJwk, d })
+    const row = await sealJson(dataKey, 'r', { weight_kg: 81.2 })
+    expect(await openJson(await openFromEscrow(blob, fromPaper, USER), 'r', row)).toEqual({ weight_kg: 81.2 })
+  })
+
+  it('never seals the same key the same way twice', async () => {
+    const pair = await generateEscrowKeyPair()
+    const dataKey = await generateDataKey()
+    expect(await sealForEscrow(dataKey, pair.publicKey, USER)).not.toBe(await sealForEscrow(dataKey, pair.publicKey, USER))
+  })
 
   it('hands the key back through a one-time code, end to end', async () => {
     // Operator side: open from escrow, wrap under a fresh code.

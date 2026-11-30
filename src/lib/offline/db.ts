@@ -41,10 +41,22 @@ export interface SetRow {
   }
 }
 
+/**
+ * The account's data key on this device (docs/specs/encryption.md, AC12), next
+ * to the `user_keys` row it was unwrapped from. `dataKey` is a non-extractable
+ * CryptoKey: the page can encrypt and decrypt with it, nothing can read it out.
+ */
+export interface DeviceKey {
+  userId: string
+  dataKey: CryptoKey
+  row: import('@/lib/vault').UserKeys
+}
+
 class MeritDb extends Dexie {
   sets!: Table<SetRow, string>
   outbox!: Table<Pending, number>
   meta!: Table<{ key: string; value: string }, string>
+  keys!: Table<DeviceKey, string>
 
   constructor() {
     super('merit')
@@ -52,6 +64,8 @@ class MeritDb extends Dexie {
     // a hundred and eighty days of one person's sets is a few thousand rows,
     // which is a smaller thing to read than an index is to keep.
     this.version(1).stores({ sets: 'id', outbox: '++seq', meta: 'key' })
+    // Additive: a new table, nothing in the old ones touched (CLAUDE.md rule 6).
+    this.version(2).stores({ keys: 'userId' })
   }
 }
 
@@ -72,18 +86,20 @@ export async function claimFor(userId: string): Promise<void> {
   const owner = await db.meta.get('owner')
   if (owner?.value === userId) return
 
-  await db.transaction('rw', db.sets, db.outbox, db.meta, async () => {
+  await db.transaction('rw', [db.sets, db.outbox, db.meta, db.keys], async () => {
     await db.sets.clear()
     await db.outbox.clear()
+    await db.keys.where('userId').notEqual(userId).delete()
     await db.meta.put({ key: 'owner', value: userId })
   })
 }
 
-/** Everything this device holds, gone. Signing out, and deleting an account. */
+/** Everything this device holds, the data key included, gone. Signing out, and deleting an account. */
 export async function forgetDevice(): Promise<void> {
-  await db.transaction('rw', db.sets, db.outbox, db.meta, async () => {
+  await db.transaction('rw', [db.sets, db.outbox, db.meta, db.keys], async () => {
     await db.sets.clear()
     await db.outbox.clear()
     await db.meta.clear()
+    await db.keys.clear()
   })
 }
