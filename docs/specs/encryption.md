@@ -66,9 +66,15 @@ switch-over, and not through a forgotten password. For everyone using merit.
 
 ### Switching over, per account
 - **AC5:** Given an account that signs in for the first time after the
-  release, When the password is accepted, Then the person sets up encryption
-  in one step on their phone (see Open Questions for whether a new password is
-  required), and lands on the dashboard with all their data shown as before.
+  release, When the password is accepted, Then the person chooses a new
+  password of their own (different from the current one, which the operator
+  set by hand) and that sets up encryption, in one step, before anything else.
+  They then land where they would have landed, with all their data shown as
+  before.
+- **AC5a:** Given a new account, Then choosing their own password is the first
+  step of the first-run setup (`WelcomePage`), before the name and the body
+  numbers, because those are the first data the account writes and they are
+  written encrypted.
 - **AC6:** Given that account, Then its existing rows are encrypted in the
   background from that device, in small batches, and the work resumes where it
   stopped if the app is closed or the connection drops.
@@ -107,7 +113,7 @@ switch-over, and not through a forgotten password. For everyone using merit.
 - **AC15:** Given a person who forgot their password and has no signed-in
   device, When they request a reset, Then a code sent to their email confirms
   the address, they choose a new password, and the app says recovery is
-  waiting for the operator. The owner runs the recovery tool for that one
+  waiting, and to tell the person who invited them. The owner runs the recovery tool for that one
   account, which hands back a one-time code; the person types it in and is
   back with all their data. The tool never shows the data itself.
 - **AC16:** Given a wrong or expired code, Then nothing changes and the person
@@ -136,7 +142,8 @@ switch-over, and not through a forgotten password. For everyone using merit.
 - **A food or exercise is never deleted** from the shared catalogue once rows
   point at it, because the database can no longer see those references.
 - **An account the operator created by hand** whose first password the operator
-  knows (see Open Questions).
+  knows: covered by AC5 and AC5a, the operator's password is replaced before
+  any key exists.
 - **The recovery tool is run for the wrong email.** It does nothing without
   that account's pending recovery request.
 - **The owner loses the recovery key.** No data is lost, but AC15 stops
@@ -170,13 +177,17 @@ switch-over, and not through a forgotten password. For everyone using merit.
   than a link, because a link opened in a mail app's own browser cannot finish
   the sign-in.
 
+## Decisions
+- **Everyone chooses a new password at the switch** (owner, 2026-11-30): the
+  operator set the first passwords by hand. For new accounts it is the first
+  step of the first-run setup (AC5a).
+- **Reset and recovery mails are kept 30 days** in the Gmail "Sent" folder,
+  then deleted. There is no legal fixed period; the codes in them expire within
+  the hour, so 30 days is generous rather than short. Gmail does not delete
+  sent mail by age on its own: the owner deletes `in:sent older_than:30d` once
+  a month, or a small Apps Script on a daily trigger does it.
+- **Somebody waiting for recovery** is told to contact the person who invited
+  them; everyone using merit knows the owner or somebody who does.
+
 ## Open Questions
-- **Must everyone choose a new password at the switch?** The current password
-  has been sent to Supabase at every sign-in until now, and for accounts the
-  operator created by hand the operator may know it. Requiring a new one closes
-  both; it costs every user one extra step once. Did you set friends'
-  passwords yourself, or did each person set their own?
-- **How long do reset and recovery mails stay in the Gmail "Sent" folder?**
-  Suggested: deleted after 30 days.
-- **How does somebody waiting for recovery reach you?** The app can say
-  "ask the person who invited you"; or it can name a channel.
+- None.
