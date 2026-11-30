@@ -1,12 +1,10 @@
 /**
- * PLACEHOLDER for development and tests. Its private half was thrown away the
- * moment it was made, so nothing sealed to it can ever be recovered.
- *
- * Run scripts/escrow-keygen.mjs to replace it with the owner's real key. A
- * production build refuses to set any account up while this flag is true
- * (`lib/vault`), so a forgotten step fails safe instead of creating
- * recovery copies nobody can open.
+ * The operator recovery key, public half (docs/specs/encryption.md, AC13).
+ * Written by scripts/escrow-keygen.mjs on 2026-11-30. The private half is
+ * offline with the owner. Replacing this key makes every existing recovery
+ * copy unopenable by the new private key, so it is not replaced lightly.
  */
-export const ESCROW_PUBLIC_KEY: JsonWebKey = {"kty":"EC","crv":"P-256","x":"KvUrK_leZg0NNbvDO2I7ixzbS1P9xWnO3ChU3Hnw8_U","y":"DAN7keCinZlEhYOpD1kf-JBDhHYG76o4cLLJ_qBZ5hE"}
+export const ESCROW_PUBLIC_KEY: JsonWebKey = {"kty":"EC","crv":"P-256","x":"6yEHyUDXEM5HwzECWiVxNqtmwaWiShcYOP0_8RSUl9g","y":"DgFmIaGUsIUAAqI0XhXqJdLyYWlbRKn6O4QnH2EvDPE"}
 
-export const ESCROW_KEY_IS_PLACEHOLDER = true
+/** False: this is the owner's real key, and production may set accounts up with it. */
+export const ESCROW_KEY_IS_PLACEHOLDER = false
