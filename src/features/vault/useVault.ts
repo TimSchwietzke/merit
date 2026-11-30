@@ -13,6 +13,8 @@ export interface VaultState {
   status: 'loading' | 'setup' | 'unlock' | 'ready' | 'error'
   /** Present when `ready`. Non-extractable: it encrypts and decrypts, nothing more. */
   dataKey: CryptoKey | null
+  /** Why, when `error`: no connection, or a server that answered with an error. */
+  reason: 'offline' | 'failed' | null
   /** Read again, after a setup, an unlock, or a retry. */
   refresh: () => void
 }

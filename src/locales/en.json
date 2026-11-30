@@ -556,7 +556,7 @@
           "tooShort": "At least eight characters.",
           "mismatch": "The two entries do not match.",
           "wrongCurrent": "That is not the current password.",
-          "same": "The new password is the same as the current one.",
+          "same": "The new password is the same as the current one. Choose a different one.",
           "failed": "The password was not changed. Try again."
         }
       },
@@ -748,33 +748,27 @@
   "vault": {
     "setup": {
       "title": "Choose your own password",
-      "lead": "It replaces the one you were given. Nobody but you can see it, including whoever runs merit.",
-      "current": "current password",
-      "next": "new password",
-      "repeat": "new password again",
+      "lead": "The one you were given is also known to whoever set up your account. This one only you will know.",
       "save": "Save password",
-      "saving": "Saving",
-      "tooShort": "At least 8 characters.",
-      "mismatch": "The two new passwords are not the same."
+      "saving": "Saving…"
     },
     "unlock": {
       "title": "Enter your password",
       "lead": "This device needs it once.",
       "submit": "Unlock",
-      "pending": "Unlocking"
+      "pending": "Unlocking…"
     },
     "unavailable": {
       "title": "Not connected",
       "lead": "This device needs a connection the first time you use merit on it.",
+      "failedTitle": "merit did not answer",
       "retry": "Try again"
     },
     "errors": {
       "wrongPassword": "That password is not right.",
-      "wrongCurrent": "The current password is not right.",
-      "samePassword": "Choose a password different from the one you were given.",
-      "offline": "No connection. Try again when you have one.",
+      "samePassword": "That is the password you were given. Choose a different one.",
       "notReady": "merit is not ready to set accounts up yet. Ask the person who invited you.",
-      "failed": "That did not work. Nothing was changed; try again."
+      "failed": "Nothing was changed. Try again."
     }
   }
 }

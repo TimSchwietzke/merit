@@ -74,7 +74,7 @@ test('a signed-in account without keys chooses its own password once, and gets i
   // current password is asked for here.
   await page.getByLabel('current password').fill(GIVEN)
   await page.getByLabel('new password', { exact: true }).fill(CHOSEN)
-  await page.getByLabel('new password again').fill(CHOSEN)
+  await page.getByLabel('repeat new password').fill(CHOSEN)
   await page.getByRole('button', { name: 'Save password' }).click()
 
   await waitForScreen(page)
@@ -103,14 +103,14 @@ test('setup refuses the password the owner gave, and a short one', async ({ page
   await page.goto('/')
   await page.getByLabel('current password').fill(GIVEN)
   await page.getByLabel('new password', { exact: true }).fill('short')
-  await page.getByLabel('new password again').fill('short')
+  await page.getByLabel('repeat new password').fill('short')
   await page.getByRole('button', { name: 'Save password' }).click()
-  await expect(page.getByRole('alert')).toHaveText('At least 8 characters.')
+  await expect(page.getByRole('alert')).toHaveText('At least eight characters.')
 
   await page.getByLabel('new password', { exact: true }).fill(GIVEN)
-  await page.getByLabel('new password again').fill(GIVEN)
+  await page.getByLabel('repeat new password').fill(GIVEN)
   await page.getByRole('button', { name: 'Save password' }).click()
-  await expect(page.getByRole('alert')).toHaveText('Choose a password different from the one you were given.')
+  await expect(page.getByRole('alert')).toHaveText('That is the password you were given. Choose a different one.')
   expect(writes).toEqual([])
 })
 
@@ -188,7 +188,7 @@ test('an account not set up yet signs in once with its old password, then sets u
   await expect(page.getByRole('heading', { name: 'Choose your own password' })).toBeVisible()
   await expect(page.getByLabel('current password')).toHaveCount(0)
   await page.getByLabel('new password', { exact: true }).fill(CHOSEN)
-  await page.getByLabel('new password again').fill(CHOSEN)
+  await page.getByLabel('repeat new password').fill(CHOSEN)
   await page.getByRole('button', { name: 'Save password' }).click()
 
   await waitForScreen(page)

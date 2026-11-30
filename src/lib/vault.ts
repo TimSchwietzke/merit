@@ -255,10 +255,14 @@ async function afterSignIn(userId: string, password: string): Promise<void> {
  * sign-in if that just happened, otherwise asked for on the setup screen, which
  * also proves it is the account's owner holding the phone.
  */
+/**
+ * Whether this build may set accounts up. A production build with the
+ * placeholder recovery key would create recovery copies nobody can open.
+ */
+export const canSetUp = () => !(ESCROW_KEY_IS_PLACEHOLDER && import.meta.env.PROD)
+
 export async function setUp(userId: string, email: string, next: string, current: string): Promise<void> {
-  // A production build with the placeholder recovery key would create recovery
-  // copies nobody can open. It does not set anybody up instead.
-  if (ESCROW_KEY_IS_PLACEHOLDER && import.meta.env.PROD) throw new VaultFailure('notReady')
+  if (!canSetUp()) throw new VaultFailure('notReady')
   if (next === current) throw new VaultFailure('samePassword')
 
   // A fresh sign-in with the current password: proves it, and gives Supabase a

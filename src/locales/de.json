@@ -556,7 +556,7 @@
           "tooShort": "Mindestens acht Zeichen.",
           "mismatch": "Die beiden Eingaben sind nicht gleich.",
           "wrongCurrent": "Das aktuelle Passwort stimmt nicht.",
-          "same": "Das neue Passwort ist dasselbe wie das aktuelle.",
+          "same": "Das neue Passwort ist dasselbe wie das aktuelle. Wähle ein anderes.",
           "failed": "Das Passwort wurde nicht geändert. Versuche es noch einmal."
         }
       },
@@ -748,33 +748,27 @@
   "vault": {
     "setup": {
       "title": "Wähle dein eigenes Passwort",
-      "lead": "Es ersetzt das Passwort, das du bekommen hast. Niemand außer dir kann es sehen, auch nicht, wer merit betreibt.",
-      "current": "aktuelles Passwort",
-      "next": "neues Passwort",
-      "repeat": "neues Passwort wiederholen",
+      "lead": "Das Passwort, das du bekommen hast, kennt auch, wer dein Konto angelegt hat. Das neue kennst nur du.",
       "save": "Passwort speichern",
-      "saving": "Wird gespeichert",
-      "tooShort": "Mindestens 8 Zeichen.",
-      "mismatch": "Die beiden neuen Passwörter stimmen nicht überein."
+      "saving": "Wird gespeichert …"
     },
     "unlock": {
       "title": "Gib dein Passwort ein",
       "lead": "Dieses Gerät braucht es einmal.",
       "submit": "Entsperren",
-      "pending": "Wird entsperrt"
+      "pending": "Wird entsperrt …"
     },
     "unavailable": {
       "title": "Keine Verbindung",
       "lead": "Beim ersten Mal braucht merit auf diesem Gerät eine Verbindung.",
+      "failedTitle": "merit hat nicht geantwortet",
       "retry": "Erneut versuchen"
     },
     "errors": {
       "wrongPassword": "Das Passwort stimmt nicht.",
-      "wrongCurrent": "Das aktuelle Passwort stimmt nicht.",
-      "samePassword": "Wähle ein anderes Passwort als das, das du bekommen hast.",
-      "offline": "Keine Verbindung. Versuch es wieder, wenn du Netz hast.",
-      "notReady": "merit kann noch keine Konten einrichten. Frag die Person, die dich eingeladen hat.",
-      "failed": "Das hat nicht geklappt. Es wurde nichts geändert; versuch es noch einmal."
+      "samePassword": "Das ist das Passwort, das du bekommen hast. Wähle ein anderes.",
+      "notReady": "merit kann noch keine Konten einrichten. Frage die Person, die dich eingeladen hat.",
+      "failed": "Es wurde nichts geändert. Versuche es noch einmal."
     }
   }
 }

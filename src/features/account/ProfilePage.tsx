@@ -234,7 +234,7 @@ function Password() {
           : reason === 'samePassword'
             ? 'pages.account.profile.password.same'
             : reason === 'offline'
-              ? 'vault.errors.offline'
+              ? 'auth.errors.offline'
               : 'pages.account.profile.password.failed'
       setOutcome({ kind: 'failed', message: t(key) })
       return

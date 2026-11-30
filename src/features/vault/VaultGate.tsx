@@ -74,19 +74,42 @@ function SignOut() {
       onClick={async () => {
         setPending(true)
         await forgetDevice()
-        await supabase.auth.signOut()
+        const { error } = await supabase.auth.signOut()
+        if (error) setPending(false)
       }}
     >
-      {t('pages.account.account.signOut')}
+      {pending ? t('pages.account.account.signingOut') : t('pages.account.account.signOut')}
     </Button>
   )
 }
 
 const reasonOf = (failure: unknown): VaultError => (failure instanceof VaultFailure ? failure.reason : 'failed')
 
+/** One sentence per reason, the same wording the rest of the app uses for it. */
+function useMessage() {
+  const { t } = useTranslation()
+  return (reason: VaultError) => {
+    switch (reason) {
+      case 'wrongCurrent':
+        return t('pages.account.profile.password.wrongCurrent')
+      case 'offline':
+        return t('auth.errors.offline')
+      case 'wrongPassword':
+        return t('vault.errors.wrongPassword')
+      case 'samePassword':
+        return t('vault.errors.samePassword')
+      case 'notReady':
+        return t('vault.errors.notReady')
+      default:
+        return t('vault.errors.failed')
+    }
+  }
+}
+
 /** AC5: the account chooses its own password once, and that makes its keys. */
 function SetupScreen() {
   const { t } = useTranslation()
+  const message = useMessage()
   const { session } = useSession()
   const { refresh } = useVault()
 
@@ -103,7 +126,7 @@ function SetupScreen() {
     event.preventDefault()
     const local = passwordProblem(next, repeat)
     if (local) {
-      setProblem(t(`vault.setup.${local}`))
+      setProblem(t(`pages.account.profile.password.${local}`))
       return
     }
     setPending(true)
@@ -112,7 +135,7 @@ function SetupScreen() {
       await setUp(session!.user.id, session!.user.email ?? '', next, typed ?? current)
       refresh()
     } catch (failure) {
-      setProblem(t(`vault.errors.${reasonOf(failure)}`))
+      setProblem(message(reasonOf(failure)))
       setPending(false)
     }
   }
@@ -122,10 +145,10 @@ function SetupScreen() {
       <PageHeader title={t('vault.setup.title')} lead={t('vault.setup.lead')} />
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
         {typed === null ? (
-          <PasswordField id="current-password" label={t('vault.setup.current')} value={current} onChange={setCurrent} autoComplete="current-password" />
+          <PasswordField id="current-password" label={t('pages.account.profile.password.current')} value={current} onChange={setCurrent} autoComplete="current-password" />
         ) : null}
-        <PasswordField id="new-password" label={t('vault.setup.next')} value={next} onChange={setNext} autoComplete="new-password" />
-        <PasswordField id="repeat-password" label={t('vault.setup.repeat')} value={repeat} onChange={setRepeat} autoComplete="new-password" />
+        <PasswordField id="new-password" label={t('pages.account.profile.password.field')} value={next} onChange={setNext} autoComplete="new-password" />
+        <PasswordField id="repeat-password" label={t('pages.account.profile.password.repeat')} value={repeat} onChange={setRepeat} autoComplete="new-password" />
         {problem ? (
           <p role="alert" className="text-sm text-danger">
             {problem}
@@ -143,6 +166,7 @@ function SetupScreen() {
 /** AC12: a signed-in device without the key yet. */
 function UnlockScreen() {
   const { t } = useTranslation()
+  const message = useMessage()
   const { session } = useSession()
   const { refresh } = useVault()
   const [password, setPassword] = useState('')
@@ -169,7 +193,7 @@ function UnlockScreen() {
         <PasswordField id="password" label={t('auth.signIn.password')} value={password} onChange={setPassword} autoComplete="current-password" />
         {problem ? (
           <p role="alert" className="text-sm text-danger">
-            {t(`vault.errors.${problem}`)}
+            {message(problem)}
           </p>
         ) : null}
         <Button type="submit" variant="primary" pending={pending} className="w-full">
@@ -181,13 +205,17 @@ function UnlockScreen() {
   )
 }
 
-/** No key on the device and no answer from the server. */
+/** No key on the device, and the server either unreachable or not answering. */
 function VaultUnavailable() {
   const { t } = useTranslation()
-  const { refresh } = useVault()
+  const { refresh, reason } = useVault()
   return (
     <Frame>
-      <PageHeader title={t('vault.unavailable.title')} lead={t('vault.unavailable.lead')} />
+      {reason === 'offline' ? (
+        <PageHeader title={t('vault.unavailable.title')} lead={t('vault.unavailable.lead')} />
+      ) : (
+        <PageHeader title={t('vault.unavailable.failedTitle')} lead={t('vault.errors.failed')} />
+      )}
       <Button variant="primary" className="w-full" onClick={refresh}>
         {t('vault.unavailable.retry')}
       </Button>
