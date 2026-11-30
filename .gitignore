@@ -57,6 +57,15 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# ── Database dumps ──────────────────────────────────────────────────
+# They hold every account's data in plain text and live in ~/merit-backups.
+# A safety net in case one is ever written here by mistake (a quoted `~`
+# creates a literal `~…` folder in the repo).
+merit-backups/
+~*/
+*-data.sql
+*-schema.sql
+
 # ── Agent tooling ───────────────────────────────────────────────────
 # Installed per-machine by whoever is using it. Project rules that everyone
 # shares live in CLAUDE.md and DESIGN.md, which are committed, and so do the
