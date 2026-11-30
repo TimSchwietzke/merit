@@ -4,6 +4,7 @@ import { FOOD_SELECT, toCatalogueFood, type CatalogueFood, type FoodRow } from '
 import { useSession } from '@/features/auth/useSession'
 import { sumPortions, type DayTotals } from '@/lib/nutrition'
 import { supabase } from '@/lib/supabase'
+import { catalogueByIds } from '@/lib/catalogue-by-id'
 
 /**
  * The user's recipes, each with its ingredients joined to the catalogue.
@@ -42,7 +43,29 @@ type Row = {
   recipe_items: { id: string; quantity_g: number; created_at: string; foods: FoodRow }[]
 }
 
-const SELECT = `id, name, recipe_items ( id, quantity_g, created_at, foods!inner ( ${FOOD_SELECT} ) )`
+// The ingredients' foods are looked up by id rather than embedded: once the id
+// is encrypted the database cannot join on it (docs/specs/encryption.md).
+const SELECT = 'id, name, recipe_items ( id, quantity_g, created_at, food_id )'
+
+type BareRow = Omit<Row, 'recipe_items'> & {
+  recipe_items: (Omit<Row['recipe_items'][number], 'foods'> & { food_id: string })[]
+}
+
+/** Each ingredient with its food attached; one whose food is gone is left out. */
+async function withFoods(rows: BareRow[]): Promise<Row[]> {
+  const foods = await catalogueByIds<FoodRow>(
+    'foods',
+    FOOD_SELECT,
+    rows.flatMap((row) => row.recipe_items.map((item) => item.food_id)),
+  )
+  return rows.map((row) => ({
+    ...row,
+    recipe_items: row.recipe_items.flatMap((item) => {
+      const food = foods.get(item.food_id)
+      return food ? [{ ...item, foods: food }] : []
+    }),
+  }))
+}
 
 const toRecipe = (row: Row): Recipe => {
   const items = [...row.recipe_items]
@@ -89,18 +112,16 @@ export function useRecipes() {
   useEffect(() => {
     if (!userId) return
     let active = true
-    void supabase
-      .from('recipes')
-      .select(SELECT)
-      .order('name')
-      .then(({ data, error }) => {
-        if (!active) return
-        setState(
-          error || !data
-            ? { recipes: [], status: 'error' }
-            : { recipes: (data as unknown as Row[]).map(toRecipe), status: 'ready' },
-        )
-      })
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from('recipes').select(SELECT).order('name')
+        if (error || !data) throw error
+        const rows = await withFoods(data as unknown as BareRow[])
+        if (active) setState({ recipes: rows.map(toRecipe), status: 'ready' })
+      } catch {
+        if (active) setState({ recipes: [], status: 'error' })
+      }
+    })()
     return () => {
       active = false
     }

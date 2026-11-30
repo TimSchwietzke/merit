@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { useSession } from '@/features/auth/useSession'
 import { supabase } from '@/lib/supabase'
-import type { ExerciseRef } from '@/features/training/useWorkout'
 import type { PlannedRoutine } from '@/lib/schedule'
+import { EXERCISE_COLUMNS, type ExerciseRef } from '@/features/training/useWorkout'
+import { catalogueByIds } from '@/lib/catalogue-by-id'
 
 /**
  * The user's training days (GOAL.md §5).
@@ -44,13 +45,11 @@ export const plannable = (routines: readonly Routine[]): PlannedRoutine[] =>
     .filter((routine) => routine.exercises.length > 0)
     .map(({ id, name, weekdays }) => ({ id, name, weekdays }))
 
+// The exercises are looked up by id rather than embedded: once the id is
+// encrypted the database cannot join on it (docs/specs/encryption.md).
 const SELECT = `id, name, position,
   routine_days (weekday),
-  routine_exercises (
-    id, exercise_id, position, set_reps,
-    exercises!inner (id, name_en, name_de, muscle_group, equipment,
-                     primary_muscles, secondary_muscles)
-  )`
+  routine_exercises ( id, exercise_id, position, set_reps )`
 
 type Row = {
   id: string
@@ -72,6 +71,26 @@ type Row = {
       secondary_muscles: string[]
     }
   }[]
+}
+
+type BareRow = Omit<Row, 'routine_exercises'> & {
+  routine_exercises: Omit<Row['routine_exercises'][number], 'exercises'>[]
+}
+
+/** Each entry with its exercise attached; one whose exercise is gone is left out. */
+async function withExercises(rows: BareRow[]): Promise<Row[]> {
+  const exercises = await catalogueByIds<Row['routine_exercises'][number]['exercises']>(
+    'exercises',
+    EXERCISE_COLUMNS,
+    rows.flatMap((row) => row.routine_exercises.map((entry) => entry.exercise_id)),
+  )
+  return rows.map((row) => ({
+    ...row,
+    routine_exercises: row.routine_exercises.flatMap((entry) => {
+      const exercise = exercises.get(entry.exercise_id)
+      return exercise ? [{ ...entry, exercises: exercise }] : []
+    }),
+  }))
 }
 
 const toRoutine = (row: Row): Routine => ({
@@ -135,21 +154,21 @@ export function useRoutines(): RoutinesState {
     if (!userId) return
     let active = true
 
-    void supabase
-      .from('routines')
-      .select(SELECT)
-      .order('position')
-      .then(({ data, error }) => {
+    void (async () => {
+      try {
+        const { data, error } = await supabase.from('routines').select(SELECT).order('position')
+        if (error || !data) throw error
+        const rows = await withExercises(data as unknown as BareRow[])
         if (!active) return
-        if (error || !data) {
-          setFailed(true)
-          setLoaded(true)
-          return
-        }
-        setRoutines((data as unknown as Row[]).map(toRoutine))
+        setRoutines(rows.map(toRoutine))
         setFailed(false)
         setLoaded(true)
-      })
+      } catch {
+        if (!active) return
+        setFailed(true)
+        setLoaded(true)
+      }
+    })()
 
     return () => {
       active = false

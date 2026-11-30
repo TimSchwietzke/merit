@@ -181,17 +181,28 @@ export async function stubBackend(
         [...Array(9).keys(), 11, 12].map((back) => ({
           date: day(back),
           quantity_g: 1000,
-          foods: { kcal_100g: back % 3 === 0 ? 150 : 210 },
+          food_id: back % 3 === 0 ? HISTORY_FOODS[0].id : HISTORY_FOODS[1].id,
         })),
       )
     }
 
+    // Rows carry the food's id only; the app looks the food up through
+    // `foods_by_ids`, stubbed below, as it does against the real database.
     return json([
-      { id: 'l1', meal_type: 'breakfast', quantity_g: 180, foods: FOODS[0] },
-      { id: 'l2', meal_type: 'breakfast', quantity_g: 60, foods: FOODS[1] },
-      { id: 'l3', meal_type: 'snack', quantity_g: 120, foods: FOODS[2] },
+      { id: 'l1', meal_type: 'breakfast', quantity_g: 180, food_id: FOODS[0].id },
+      { id: 'l2', meal_type: 'breakfast', quantity_g: 60, food_id: FOODS[1].id },
+      { id: 'l3', meal_type: 'snack', quantity_g: 120, food_id: FOODS[2].id },
     ])
   })
+
+  // Two foods that only the history refers to, 150 and 210 kcal per 100 g, so
+  // the 14-day strip has days either side of the target.
+  const HISTORY_FOODS = [150, 210].map((kcal) => ({
+    ...FOODS[1],
+    id: `fh${kcal}`,
+    name: `history ${kcal}`,
+    kcal_100g: kcal,
+  }))
 
   // The catalogue answers three different questions on the same path, so the
   // stub reads the request rather than returning the same list to all of them:
@@ -301,7 +312,6 @@ export async function stubBackend(
         ended_at: date === day(0) ? endedAt : null,
         routine_id: date === day(0) ? 'r1' : null,
       },
-      exercises: exercise,
     })
     return route.fulfill({
       status: 200,
@@ -347,14 +357,12 @@ export async function stubBackend(
               exercise_id: 'x1',
               position: 0,
               set_reps: [8, 8, 6],
-              exercises: EXERCISES[0],
             },
             {
               id: 're2',
               exercise_id: 'x3',
               position: 1,
               set_reps: [10, 10, 10],
-              exercises: EXERCISES[2],
             },
           ],
         },
@@ -369,7 +377,6 @@ export async function stubBackend(
               exercise_id: 'x3',
               position: 0,
               set_reps: [12, 10, 8],
-              exercises: EXERCISES[2],
             },
           ],
         },
@@ -411,13 +418,34 @@ export async function stubBackend(
         id: `ri${i}`,
         quantity_g: item.quantity_g,
         created_at: `2026-01-01T00:00:0${i}Z`,
-        foods: FOODS.find((food) => food.id === item.food_id),
+        food_id: item.food_id,
       })),
     })
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({ id: `rc${recipes.length}`, name }),
+    })
+  })
+
+  // Catalogue entries by id, the way the app resolves the ids in its own rows.
+  // Registered after the catch-all, so these answer first.
+  await page.route('**/rest/v1/rpc/foods_by_ids*', (route) => {
+    const { ids } = JSON.parse(route.request().postData() ?? '{"ids":[]}') as { ids: string[] }
+    const known = [...FOODS, ...HISTORY_FOODS]
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(known.filter((food) => ids.includes(food.id))),
+    })
+  })
+
+  await page.route('**/rest/v1/rpc/exercises_by_ids*', (route) => {
+    const { ids } = JSON.parse(route.request().postData() ?? '{"ids":[]}') as { ids: string[] }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(EXERCISES.filter((exercise) => ids.includes(exercise.id))),
     })
   })
 

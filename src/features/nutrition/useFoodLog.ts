@@ -4,6 +4,8 @@ import { useSession } from '@/features/auth/useSession'
 import { supabase } from '@/lib/supabase'
 import type { FoodNutrients, MealType } from '@/lib/nutrition'
 import { storedPortion, type RecipePortion } from '@/lib/recipe'
+import { FOOD_SELECT } from '@/features/nutrition/catalogue'
+import { withCatalogue } from '@/lib/catalogue-by-id'
 
 /**
  * One day's logged portions, joined to the catalogue.
@@ -60,17 +62,21 @@ export interface FoodLog {
   restoreGroup: (rows: LoggedFood[]) => Promise<boolean>
 }
 
-/** The columns a portion needs, and the shape the maths expects. */
-const SELECT = `id, meal_type, quantity_g, recipe_g,
-  logged_recipes!food_logs_group_fkey ( id, recipe_id, name, factor, parts_eaten, parts_total ),
-  foods!inner (
-    id, name, brand, source,
-    kcal_100g, fat_100g, carbs_100g, protein_100g,
-    saturated_fat_100g, sugars_100g, fibre_100g, salt_100g
-  )`
+/**
+ * The columns a portion needs. The food is not embedded: it is looked up by
+ * id afterwards (`lib/catalogue-by-id`), because once the food id is encrypted
+ * the database cannot join on it (docs/specs/encryption.md).
+ */
+const SELECT = `id, meal_type, quantity_g, recipe_g, food_id,
+  logged_recipes!food_logs_group_fkey ( id, recipe_id, name, factor, parts_eaten, parts_total )`
+
+/** What each row needs of its food; `FOOD_SELECT` is a superset of it. */
+const withFoods = (rows: Omit<Row, 'foods'>[]) =>
+  withCatalogue<Omit<Row, 'foods'>, 'foods', Row['foods']>(rows, 'foods', FOOD_SELECT, (row) => row.food_id, 'foods')
 
 type Row = {
   id: string
+  food_id: string
   meal_type: string
   quantity_g: number
   recipe_g: number | null
@@ -202,20 +208,22 @@ export function useFoodLog(date: string): FoodLog {
     if (!userId) return
     let active = true
 
-    void supabase
-      .from('food_logs')
-      .select(SELECT)
-      .eq('date', date)
-      .order('created_at')
-      .then(({ data, error }) => {
+    void (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('food_logs')
+          .select(SELECT)
+          .eq('date', date)
+          .order('created_at')
+        if (error || !data) throw error
+        const rows = await withFoods(data as unknown as Omit<Row, 'foods'>[])
         if (!active) return
-        if (error || !data) {
-          setLoaded({ date, entries: [], error: true })
-          return
-        }
-        loadedRef.current = { date, entries: (data as unknown as Row[]).map(toEntry), error: false }
+        loadedRef.current = { date, entries: rows.map(toEntry), error: false }
         setLoaded(loadedRef.current)
-      })
+      } catch {
+        if (active) setLoaded({ date, entries: [], error: true })
+      }
+    })()
 
     return () => {
       active = false
@@ -242,9 +250,8 @@ export function useFoodLog(date: string): FoodLog {
     }) => {
       if (!userId) return false
 
-      // Not optimistic: the row comes back with the food embedded, and
-      // inventing that locally means holding a second copy of the catalogue
-      // values this hook exists to avoid copying.
+      // Not optimistic: the row comes back and its food is looked up, rather
+      // than holding a second copy of the catalogue values here.
       const { data, error } = await supabase
         .from('food_logs')
         .insert({
@@ -260,7 +267,13 @@ export function useFoodLog(date: string): FoodLog {
         .single()
 
       if (!data || error) return false
-      apply((current) => [...current, toEntry(data as unknown as Row)], date)
+      const [row] = await withFoods([data as unknown as Omit<Row, 'foods'>]).catch(() => [])
+      // Written, but its food could not be read back: the next load shows it.
+      if (!row) {
+        changed()
+        return true
+      }
+      apply((current) => [...current, toEntry(row)], date)
       changed(self)
       return true
     },
