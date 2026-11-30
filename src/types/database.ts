@@ -27,6 +27,7 @@ export type Database = {
                   Row: {
                     "created_at": string,"created_by": string | null,"equipment": string,"id": string,"image_url": string | null,"muscle_group": string,"name_de": string,"name_en": string,"primary_muscles": (string)[],"secondary_muscles": (string)[],"source": string,"updated_at": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "created_at"?: string,"created_by"?: string | null,"equipment": string,"id"?: string,"image_url"?: string | null,"muscle_group": string,"name_de": string,"name_en": string,"primary_muscles"?: (string)[],"secondary_muscles"?: (string)[],"source": string,"updated_at"?: string
                   }
@@ -40,6 +41,7 @@ export type Database = {
                   Row: {
                     "created_at": string,"date": string,"food_id": string,"group_id": string | null,"id": string,"meal_type": string,"quantity_g": number,"recipe_g": number | null,"updated_at": string,"user_id": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "created_at"?: string,"date": string,"food_id": string,"group_id"?: string | null,"id"?: string,"meal_type": string,"quantity_g": number,"recipe_g"?: number | null,"updated_at"?: string,"user_id": string
                   }
@@ -65,6 +67,7 @@ isOneToOne: false
                   Row: {
                     "barcode": string | null,"brand": string | null,"carbs_100g": number,"created_at": string,"created_by": string | null,"fat_100g": number,"fdc_id": number | null,"fibre_100g": number | null,"id": string,"kcal_100g": number,"micros": Json | null,"name": string,"protein_100g": number,"salt_100g": number | null,"saturated_fat_100g": number | null,"serving_label": string | null,"serving_size_g": number | null,"source": string,"sugars_100g": number | null,"updated_at": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "barcode"?: string | null,"brand"?: string | null,"carbs_100g": number,"created_at"?: string,"created_by"?: string | null,"fat_100g": number,"fdc_id"?: number | null,"fibre_100g"?: number | null,"id"?: string,"kcal_100g": number,"micros"?: Json | null,"name": string,"protein_100g": number,"salt_100g"?: number | null,"saturated_fat_100g"?: number | null,"serving_label"?: string | null,"serving_size_g"?: number | null,"source": string,"sugars_100g"?: number | null,"updated_at"?: string
                   }
@@ -78,6 +81,7 @@ isOneToOne: false
                   Row: {
                     "created_at": string,"date": string,"factor": number,"id": string,"meal_type": string,"name": string,"parts_eaten": number | null,"parts_total": number | null,"recipe_id": string | null,"user_id": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "created_at"?: string,"date": string,"factor": number,"id"?: string,"meal_type": string,"name": string,"parts_eaten"?: number | null,"parts_total"?: number | null,"recipe_id"?: string | null,"user_id": string
                   }
@@ -97,6 +101,7 @@ isOneToOne: false
                   Row: {
                     "carbs_g": number,"created_at": string,"fat_g": number,"kcal": number,"mode": string,"protein_g": number,"updated_at": string,"user_id": string,"valid_from": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "carbs_g": number,"created_at"?: string,"fat_g": number,"kcal": number,"mode": string,"protein_g": number,"updated_at"?: string,"user_id": string,"valid_from"?: string
                   }
@@ -110,6 +115,7 @@ isOneToOne: false
                   Row: {
                     "activity_level": string | null,"birth_date": string | null,"consent_at": string | null,"consent_version": string | null,"created_at": string,"display_name": string | null,"goal": string | null,"height_cm": number | null,"locale": string,"onboarded_at": string | null,"sex": string | null,"theme": string,"updated_at": string,"user_id": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "activity_level"?: string | null,"birth_date"?: string | null,"consent_at"?: string | null,"consent_version"?: string | null,"created_at"?: string,"display_name"?: string | null,"goal"?: string | null,"height_cm"?: number | null,"locale"?: string,"onboarded_at"?: string | null,"sex"?: string | null,"theme"?: string,"updated_at"?: string,"user_id": string
                   }
@@ -123,6 +129,7 @@ isOneToOne: false
                   Row: {
                     "created_at": string,"food_id": string,"id": string,"quantity_g": number,"recipe_id": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "created_at"?: string,"food_id": string,"id"?: string,"quantity_g": number,"recipe_id": string
                   }
@@ -148,6 +155,7 @@ isOneToOne: false
                   Row: {
                     "created_at": string,"id": string,"name": string,"updated_at": string,"user_id": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "created_at"?: string,"id"?: string,"name": string,"updated_at"?: string,"user_id": string
                   }
@@ -161,6 +169,7 @@ isOneToOne: false
                   Row: {
                     "routine_id": string,"weekday": number
                   }
+                  ComputedFields: never
                   Insert: {
                     "routine_id": string,"weekday": number
                   }
@@ -180,6 +189,7 @@ isOneToOne: false
                   Row: {
                     "created_at": string,"exercise_id": string,"id": string,"position": number,"routine_id": string,"set_reps": (number)[]
                   }
+                  ComputedFields: never
                   Insert: {
                     "created_at"?: string,"exercise_id": string,"id"?: string,"position": number,"routine_id": string,"set_reps": (number)[]
                   }
@@ -205,6 +215,7 @@ isOneToOne: false
                   Row: {
                     "created_at": string,"id": string,"name": string,"position": number,"updated_at": string,"user_id": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "created_at"?: string,"id"?: string,"name": string,"position"?: number,"updated_at"?: string,"user_id": string
                   }
@@ -218,6 +229,7 @@ isOneToOne: false
                   Row: {
                     "created_at": string,"id": string,"routine_id": string,"scheduled_date": string,"status": string,"user_id": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "created_at"?: string,"id"?: string,"routine_id": string,"scheduled_date": string,"status": string,"user_id": string
                   }
@@ -237,6 +249,7 @@ isOneToOne: false
                   Row: {
                     "body_fat_pct": number | null,"created_at": string,"date": string,"measurements": Json | null,"updated_at": string,"user_id": string,"weight_kg": number
                   }
+                  ComputedFields: never
                   Insert: {
                     "body_fat_pct"?: number | null,"created_at"?: string,"date": string,"measurements"?: Json | null,"updated_at"?: string,"user_id": string,"weight_kg": number
                   }
@@ -250,6 +263,7 @@ isOneToOne: false
                   Row: {
                     "created_at": string,"done": boolean,"exercise_id": string,"id": string,"reps": number,"rir": number | null,"set_number": number,"updated_at": string,"user_id": string,"weight_kg": number,"workout_id": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "created_at"?: string,"done"?: boolean,"exercise_id": string,"id"?: string,"reps": number,"rir"?: number | null,"set_number": number,"updated_at"?: string,"user_id": string,"weight_kg": number,"workout_id": string
                   }
@@ -275,6 +289,7 @@ isOneToOne: false
                   Row: {
                     "created_at": string,"date": string,"ended_at": string | null,"id": string,"notes": string | null,"routine_id": string | null,"updated_at": string,"user_id": string
                   }
+                  ComputedFields: never
                   Insert: {
                     "created_at"?: string,"date": string,"ended_at"?: string | null,"id"?: string,"notes"?: string | null,"routine_id"?: string | null,"updated_at"?: string,"user_id": string
                   }
@@ -302,6 +317,56 @@ isOneToOne: false
 "delete_own_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"exercises_by_ids":
+{ Args: { "ids": (string)[] }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"equipment": string,
+"id": string,
+"image_url": string | null,
+"muscle_group": string,
+"name_de": string,
+"name_en": string,
+"primary_muscles": (string)[],
+"secondary_muscles": (string)[],
+"source": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "exercises"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"foods_by_ids":
+{ Args: { "ids": (string)[] }; Returns: {
+              "barcode": string | null,
+"brand": string | null,
+"carbs_100g": number,
+"created_at": string,
+"created_by": string | null,
+"fat_100g": number,
+"fdc_id": number | null,
+"fibre_100g": number | null,
+"id": string,
+"kcal_100g": number,
+"micros": Json | null,
+"name": string,
+"protein_100g": number,
+"salt_100g": number | null,
+"saturated_fat_100g": number | null,
+"serving_label": string | null,
+"serving_size_g": number | null,
+"source": string,
+"sugars_100g": number | null,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "foods"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "log_recipe":
 { Args: { "day": string,"eaten"?: number,"factor": number,"meal": string,"recipe": string,"total"?: number }; Returns: string
                            },

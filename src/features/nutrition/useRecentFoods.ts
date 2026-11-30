@@ -8,6 +8,7 @@ import {
   type CatalogueFood,
   type FoodRow,
 } from '@/features/nutrition/catalogue'
+import { withCatalogue } from '@/lib/catalogue-by-id'
 
 /**
  * The foods this user logged most recently, each once.
@@ -21,8 +22,7 @@ import {
  * and a hundred recent rows is a smaller thing to fetch than a view is to
  * maintain.
  */
-const SELECT = `food_id, quantity_g, meal_type,
-  foods!inner ( ${FOOD_SELECT} )`
+const SELECT = 'food_id, quantity_g, meal_type'
 
 const SCAN = 100
 
@@ -49,28 +49,37 @@ export function useRecentFoods(limit = 8): RecentFood[] {
     if (!userId) return
     let active = true
 
-    void supabase
-      .from('food_logs')
-      .select(SELECT)
-      .order('created_at', { ascending: false })
-      .limit(SCAN)
-      .then(({ data, error }) => {
-        if (!active || error || !data) return
+    void (async () => {
+      const { data, error } = await supabase
+        .from('food_logs')
+        .select(SELECT)
+        .order('created_at', { ascending: false })
+        .limit(SCAN)
+      if (!active || error || !data) return
+      // Looked up by id rather than embedded (docs/specs/encryption.md).
+      const rows = await withCatalogue<Omit<Row, 'foods'>, 'foods', FoodRow>(
+        data as unknown as Omit<Row, 'foods'>[],
+        'foods',
+        FOOD_SELECT,
+        (row) => row.food_id,
+        'foods',
+      ).catch(() => null)
+      if (!active || !rows) return
 
-        const seen = new Set<string>()
-        const out: RecentFood[] = []
-        for (const row of data as unknown as Row[]) {
-          if (seen.has(row.food_id)) continue
-          seen.add(row.food_id)
-          out.push({
-            quantityG: row.quantity_g,
-            mealType: row.meal_type,
-            food: toCatalogueFood(row.foods),
-          })
-          if (out.length === limit) break
-        }
-        setRecent(out)
-      })
+      const seen = new Set<string>()
+      const out: RecentFood[] = []
+      for (const row of rows) {
+        if (seen.has(row.food_id)) continue
+        seen.add(row.food_id)
+        out.push({
+          quantityG: row.quantity_g,
+          mealType: row.meal_type,
+          food: toCatalogueFood(row.foods),
+        })
+        if (out.length === limit) break
+      }
+      setRecent(out)
+    })()
 
     return () => {
       active = false

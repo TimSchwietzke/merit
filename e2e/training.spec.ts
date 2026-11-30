@@ -195,7 +195,10 @@ test('nothing is written until save, and the picker stays open', async ({ page }
   const writes: string[] = []
   for (const path of ['**/rest/v1/routines*', '**/rest/v1/routine_days*', '**/rest/v1/rpc/**']) {
     await page.route(path, async (route) => {
-      if (route.request().method() !== 'GET') writes.push(route.request().url())
+      // The catalogue lookups are reads sent as POST (so the ids stay out of
+      // the URL); they are not writes.
+      const lookup = /\/rpc\/\w+_by_ids/.test(route.request().url())
+      if (route.request().method() !== 'GET' && !lookup) writes.push(route.request().url())
       await route.fallback()
     })
   }

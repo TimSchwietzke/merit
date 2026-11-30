@@ -7,6 +7,7 @@ import { pendingSetIds, type Pending } from '@/lib/offline/queue'
 import { flush, type FlushResult } from '@/lib/offline/sync'
 import { supabase } from '@/lib/supabase'
 import type { LoggedSet, SessionSets } from '@/lib/training'
+import { catalogueByIds, withCatalogue } from '@/lib/catalogue-by-id'
 
 /**
  * A training day, and enough history behind it to answer "what did I do last
@@ -135,9 +136,12 @@ function subscribe(listener: () => void) {
   }
 }
 
+// The workout is the user's own row and stays embedded. The exercise is looked
+// up by id instead: once the id is encrypted the database cannot join on it
+// (docs/specs/encryption.md). It is attached under the same key, so the rows
+// kept on the device have the shape they always had.
 const SELECT = `id, set_number, reps, weight_kg, rir, done, exercise_id,
-  workouts!inner (id, date, ended_at, routine_id),
-  exercises!inner (${EXERCISE_COLUMNS})`
+  workouts!inner (id, date, ended_at, routine_id)`
 
 /**
  * One request per window in flight, however many callers want it.
@@ -166,7 +170,13 @@ function fetchWindow(from: string, to: string, version: number): Promise<SetRow[
   )
     .then(({ data, error }) => {
       if (error || !data) throw error ?? new Error('no rows')
-      return data as unknown as SetRow[]
+      return withCatalogue<Omit<SetRow, 'exercises'>, 'exercises', SetRow['exercises']>(
+        data as unknown as Omit<SetRow, 'exercises'>[],
+        'exercises',
+        EXERCISE_COLUMNS,
+        (row) => row.exercise_id,
+        'exercises',
+      )
     })
     .finally(() => inFlight.delete(key))
 
@@ -302,12 +312,10 @@ export function useWorkout(date: string): WorkoutState {
     const known = rowsRef.current.find((row) => row.exercise_id === exerciseId)
     if (known) return known.exercises
 
-    const { data } = await supabase
-      .from('exercises')
-      .select(EXERCISE_COLUMNS)
-      .eq('id', exerciseId)
-      .maybeSingle()
-    return (data as SetRow['exercises'] | null) ?? null
+    const found = await catalogueByIds<SetRow['exercises']>('exercises', EXERCISE_COLUMNS, [exerciseId]).catch(
+      () => null,
+    )
+    return found?.get(exerciseId) ?? null
   }, [])
 
   /** The workout a set logged on this day belongs to, made if there is none. */
